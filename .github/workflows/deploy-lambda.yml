@@ -57,6 +57,9 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       # The immutable commit-SHA tag is what Lambda runs, so a deploy can be rolled back by pointing
       # the function at an earlier SHA. `latest` is still pushed for anything that references it.
       - name: Build, Tag, and Push Docker image
@@ -64,10 +67,18 @@ jobs:
           ECR_REGISTRY: 390403879095.dkr.ecr.ap-south-1.amazonaws.com
           ECR_REPOSITORY: vivasayiai-lambda
           IMAGE_TAG: ${{ github.sha }}
+        # Lambda accepts only a single-platform Docker v2 manifest. The runner's default builder now
+        # produces an OCI image index with provenance/SBOM attestations, which Lambda rejects
+        # ("image manifest, config or layer media type ... is not supported"), so turn those off.
         run: |
-          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -t $ECR_REGISTRY/$ECR_REPOSITORY:latest .
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          docker buildx build \
+            --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
+            --output type=image,oci-mediatypes=false,push=true \
+            -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
+            -t $ECR_REGISTRY/$ECR_REPOSITORY:latest \
+            .
 
       - name: Update Lambda to use new ECR image
         run: |
