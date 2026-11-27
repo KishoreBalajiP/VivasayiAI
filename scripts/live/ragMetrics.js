@@ -52,7 +52,7 @@ export const relevantTotalsFor = (documents, metadatas) => {
 
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
 if (isMain) {
-  const { loadLocalIndex } = await import("../../rag/localIndex.js");
+  const { loadLocalIndex } = await import("../../src/rag/localIndex.js");
   const conditions = [];
   for (const spec of arg("conditions").split(",")) {
     const [name, runPath, indexDir] = spec.split("=");

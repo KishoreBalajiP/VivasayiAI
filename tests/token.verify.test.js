@@ -9,8 +9,8 @@ vi.hoisted(() => {
   process.env.COGNITO_USER_POOL_ID = "ap-south-1_TESTPOOL1";
 });
 
-import { _clearCache, _setFetcher, cacheSize } from "../utils/jwks.js";
-import { verifyToken } from "../utils/token.js";
+import { _clearCache, _setFetcher, cacheSize } from "../src/utils/jwks.js";
+import { verifyToken } from "../src/utils/token.js";
 
 // Cognito id-token verification with real RS256 keys. A forged, mis-addressed or wrong-kind token
 // must come back null (fail closed). The signing keys are generated here; nothing is a real secret.
@@ -103,7 +103,7 @@ describe("verifyToken (Cognito id tokens)", () => {
 
 describe("diagnoseAccessToken", () => {
   it("TV-12: reports a category for each way a session token can be refused, and never the token", async () => {
-    const { diagnoseAccessToken, signAccessToken } = await import("../utils/token.js");
+    const { diagnoseAccessToken, signAccessToken } = await import("../src/utils/token.js");
     const valid = signAccessToken({ cognitoSub: "u1", email: "a@example.com" });
     expect(diagnoseAccessToken(valid)).toBe("valid");
     expect(diagnoseAccessToken(undefined)).toBe("missing_token");

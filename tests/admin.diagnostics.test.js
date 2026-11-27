@@ -15,13 +15,13 @@ vi.mock("chromadb", () => ({ CloudClient: class { getCollection(...a) { return m
 vi.mock("@langchain/cohere", () => ({ CohereEmbeddings: class { embedQuery(...a) { return mocks.embedQuery(...a); } } }));
 vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class { generate(...a) { return mocks.generate(...a); } } }));
 
-import LossClaim from "../models/LossClaim.js";
-import AdminAction from "../models/AdminAction.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import VerificationJob from "../models/VerificationJob.js";
-import { ensureDefaultExecutors, setExecutor } from "../services/verificationJobs.service.js";
-import { recordEvidenceRun } from "../services/verificationEvidence.service.js";
+import LossClaim from "../src/models/LossClaim.js";
+import AdminAction from "../src/models/AdminAction.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import { ensureDefaultExecutors, setExecutor } from "../src/services/verificationJobs.service.js";
+import { recordEvidenceRun } from "../src/services/verificationEvidence.service.js";
 import { adminHeader, api, authHeader, startTestDatabase, stopTestDatabase } from "./helpers.js";
 import {
   OBSERVATIONS,

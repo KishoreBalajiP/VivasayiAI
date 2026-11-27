@@ -8,9 +8,9 @@ vi.hoisted(() => {
 
 import express from "express";
 import request from "supertest";
-import LossClaim from "../models/LossClaim.js";
-import { RATE_LIMIT_DEFAULTS } from "../config/env.js";
-import { EXPOSED_HEADERS } from "../middlewares/cors.js";
+import LossClaim from "../src/models/LossClaim.js";
+import { RATE_LIMIT_DEFAULTS } from "../src/config/env.js";
+import { EXPOSED_HEADERS } from "../src/middlewares/cors.js";
 import {
   api,
   authHeader,
@@ -147,9 +147,9 @@ describe("claim rate limits — reads and writes are separate buckets", () => {
       for (const key of overridden) delete process.env[key];
       // The limiters read the configuration once, at import: load fresh copies with no overrides.
       vi.resetModules();
-      const { env } = await import("../config/env.js");
+      const { env } = await import("../src/config/env.js");
       expect([env.claimRateLimitMax, env.evidenceRateLimitMax, env.claimReadRateLimitMax]).toEqual([15, 60, 600]);
-      const { claimLimiter, evidenceLimiter } = await import("../middlewares/rateLimit.js");
+      const { claimLimiter, evidenceLimiter } = await import("../src/middlewares/rateLimit.js");
       const app = express();
       app.use((req, _res, next) => {
         req.user = { id: "rl8-farmer" };

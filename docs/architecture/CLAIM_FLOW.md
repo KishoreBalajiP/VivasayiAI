@@ -58,11 +58,11 @@ sequenceDiagram
     API-->>FE: progress-v1 built from persisted rows only
 ```
 
-Code: `services/claim.service.js` (`submitForUser`, `resubmitForUser`, `withdrawForUser`), `services/claimVerificationPipeline.service.js` (`scheduleAutomatedVerification`, late-evidence plans), `services/verificationJobs.service.js` (`ensurePlan`, `claimNext`, `runJob`, `drain`), `services/verificationSteps.js` (executors), `services/verificationWorker.service.js` (sweeps, `runWorkerLoop`, Lambda handler).
+Code: `src/services/claim.service.js` (`submitForUser`, `resubmitForUser`, `withdrawForUser`), `src/services/claimVerificationPipeline.service.js` (`scheduleAutomatedVerification`, late-evidence plans), `src/services/verificationJobs.service.js` (`ensurePlan`, `claimNext`, `runJob`, `drain`), `src/services/verificationSteps.js` (executors), `src/services/verificationWorker.service.js` (sweeps, `runWorkerLoop`, Lambda handler).
 
 ### What the plan contains
 
-`ensurePlan` (`services/verificationJobs.service.js:284`) queues only steps that have something to act on, then the engine:
+`ensurePlan` (`src/services/verificationJobs.service.js:284`) queues only steps that have something to act on, then the engine:
 
 | Condition on the claim | Steps queued |
 |---|---|
@@ -86,13 +86,13 @@ Without the scheduled worker, a claim moves only while someone polls it or calls
 
 ### What the engine waits for
 
-The engine job waits while any job of a **blocking** step is queued or running (`blockingStepsFor`, `services/verificationJobs.service.js:415`). Satellite is never blocking under any policy (`NON_BLOCKING_STEPS`, line 70). Under all three policies the blocking set is `ai_assessment`, `land_documents`, `official_land_record` and `weather`. The engine is put back no earlier than 15 s later, or just after the earliest queued blocker's `runAt`.
+The engine job waits while any job of a **blocking** step is queued or running (`blockingStepsFor`, `src/services/verificationJobs.service.js:415`). Satellite is never blocking under any policy (`NON_BLOCKING_STEPS`, line 70). Under all three policies the blocking set is `ai_assessment`, `land_documents`, `official_land_record` and `weather`. The engine is put back no earlier than 15 s later, or just after the earliest queued blocker's `runAt`.
 
 Under `v1.1-safe-ai` (the default since 2026-10-16) the claim window is measured at `firstSubmittedAt`, so waiting for checks cannot turn into a late-claim rejection. Under `v1-legacy` and `v2-components` the window is still measured at decision time.
 
 ## 2. Claim states (frozen) and the "held" overlay
 
-The ten claim states are frozen (ADR-019; `models/LossClaim.js:24`). No state was added. **"Held" is not a state**: a held claim stays `submitted`, its assessment has no decision (`assessment.state` is empty) and `assessment.verification.status` is `"held"` (`isHeldAssessment`, `services/adminOverrideRules.service.js`). The progress contract shows it as `waiting_for_review`, or `in_progress` while a failed check is still being retried.
+The ten claim states are frozen (ADR-019; `src/models/LossClaim.js:24`). No state was added. **"Held" is not a state**: a held claim stays `submitted`, its assessment has no decision (`assessment.state` is empty) and `assessment.verification.status` is `"held"` (`isHeldAssessment`, `src/services/adminOverrideRules.service.js`). The progress contract shows it as `waiting_for_review`, or `in_progress` while a failed check is still being retried.
 
 ```mermaid
 stateDiagram-v2
@@ -125,13 +125,13 @@ stateDiagram-v2
 ```
 
 Notes:
-- The farmer transitions come from `services/claimState.service.js` (`ALLOWED`). `processing -> submitted` is written directly by `releaseProcessingSlot` (`services/claimVerification.service.js:375`) and recorded as a `verification_released` audit row.
-- **Admin override** is the audited exception path outside this machine (`services/adminOverrideRules.service.js`). An admin may move a claim from `processing`, any decision state, or **`submitted` only when held** (owner decision D8) to a decision state. An override of a held claim cancels the claim's queued decision jobs (`ai_assessment`, `land_documents`, `official_land_record`, `engine`); satellite and weather keep running.
+- The farmer transitions come from `src/services/claimState.service.js` (`ALLOWED`). `processing -> submitted` is written directly by `releaseProcessingSlot` (`src/services/claimVerification.service.js:375`) and recorded as a `verification_released` audit row.
+- **Admin override** is the audited exception path outside this machine (`src/services/adminOverrideRules.service.js`). An admin may move a claim from `processing`, any decision state, or **`submitted` only when held** (owner decision D8) to a decision state. An override of a held claim cancels the claim's queued decision jobs (`ai_assessment`, `land_documents`, `official_land_record`, `engine`); satellite and weather keep running.
 - `more_evidence_required` is a decision state (a farmer can resubmit from it); the other decision states and `withdrawn` are terminal.
 
 ## 3. Job states
 
-Each job is one row in `verificationjobs` (`models/VerificationJob.js`). The enum also contains `failed`, which the current queue never writes.
+Each job is one row in `verificationjobs` (`src/models/VerificationJob.js`). The enum also contains `failed`, which the current queue never writes.
 
 ```mermaid
 stateDiagram-v2

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createLogger } from "../utils/logger.js";
+import { createLogger } from "../src/utils/logger.js";
 
 // The Lambda image installs production dependencies only, and Dockerfile/CI never set NODE_ENV, so
 // the logger took its "development" branch and required the pino-pretty devDependency, which is not
@@ -18,7 +18,7 @@ describe("createLogger", () => {
   });
 
   it("LG-3: the default export is a working logger with the service tag", async () => {
-    const { default: logger } = await import("../utils/logger.js");
+    const { default: logger } = await import("../src/utils/logger.js");
     expect(typeof logger.error).toBe("function");
     expect(logger.bindings().service).toBe("vivasayi-backend");
   });

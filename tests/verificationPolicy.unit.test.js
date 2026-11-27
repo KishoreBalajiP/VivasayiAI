@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { COMPONENTS, POLICY_IDS, POLICY_KEY_DEFAULTS, policySetting, resolvePolicy } from "../config/verificationPolicy.js";
-import { DEFAULT_CLAIM_VERIFICATION_POLICY, env } from "../config/env.js";
+import { COMPONENTS, POLICY_IDS, POLICY_KEY_DEFAULTS, policySetting, resolvePolicy } from "../src/config/verificationPolicy.js";
+import { DEFAULT_CLAIM_VERIFICATION_POLICY, env } from "../src/config/env.js";
 
 // Policy hashes captured at HEAD 6dbe6b8, before v1.1-safe-ai existed (scripts/eval/captureEngineGolden.js).
 const goldenPolicies = () => JSON.parse(readFileSync(new URL("./fixtures/engine-golden-2026-10.json", import.meta.url), "utf8")).policies;

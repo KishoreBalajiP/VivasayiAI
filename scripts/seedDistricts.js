@@ -3,11 +3,11 @@
 // Idempotent: re-running upserts by `name` and leaves soil/crops as empty reserved fields.
 // Run: `node scripts/seedDistricts.js`
 import mongoose from "mongoose";
-import { connectDB } from "../config/db.js";
-import { validateEnv, SERVER_REQUIRED } from "../config/env.js";
-import logger from "../utils/logger.js";
-import District from "../models/District.js";
-import districtReference from "../config/districts.js";
+import { connectDB } from "../src/config/db.js";
+import { validateEnv, SERVER_REQUIRED } from "../src/config/env.js";
+import logger from "../src/utils/logger.js";
+import District from "../src/models/District.js";
+import districtReference from "../src/config/districts.js";
 
 validateEnv(SERVER_REQUIRED);
 

@@ -22,8 +22,8 @@ vi.mock("@langchain/cohere", () => ({
 }));
 vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class {} }));
 
-import { performRAG, _resetCollectionCache } from "../services/chat.service.js";
-import { detectCrop } from "../services/context.service.js";
+import { performRAG, _resetCollectionCache } from "../src/services/chat.service.js";
+import { detectCrop } from "../src/services/context.service.js";
 import { formatHistory } from "../src/ai/ConversationFormatter.js";
 
 describe("performRAG — Chroma connection", () => {

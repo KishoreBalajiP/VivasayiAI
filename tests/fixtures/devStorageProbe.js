@@ -4,8 +4,8 @@
 import http from "node:http";
 
 const { default: app } = await import("../../app.js");
-const { isDevStorageReceiverEnabled } = await import("../../config/env.js");
-const { signAccessToken } = await import("../../utils/token.js");
+const { isDevStorageReceiverEnabled } = await import("../../src/config/env.js");
+const { signAccessToken } = await import("../../src/utils/token.js");
 // Authenticated, so "not mounted" is the router's 404 rather than the auth middleware's 401.
 const auth = { Authorization: `Bearer ${signAccessToken({ cognitoSub: "ds3-probe", email: "ds3@example.com" })}` };
 const server = http.createServer(app);

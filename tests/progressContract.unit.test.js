@@ -10,9 +10,9 @@ import {
   buildFarmerProgress,
   parseCategoryGroups,
   progressContractDocument,
-} from "../services/claimProgress.js";
-import { resolvePolicy } from "../config/verificationPolicy.js";
-import { buildClaimWindows } from "../services/satelliteVerification.service.js";
+} from "../src/services/claimProgress.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
+import { buildClaimWindows } from "../src/services/satelliteVerification.service.js";
 import {
   CONTRACT_PATH,
   EXAMPLE_PATH,

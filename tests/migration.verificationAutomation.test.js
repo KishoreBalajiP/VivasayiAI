@@ -4,11 +4,11 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import LossClaim from "../models/LossClaim.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import VerificationJob from "../models/VerificationJob.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import LossClaim from "../src/models/LossClaim.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import VerificationJob from "../src/models/VerificationJob.js";
 import { PLAN_INDEX_NAME, assertApplyAllowed, isRemoteUri, migrate } from "../scripts/migrations/2026-10-verification-automation.js";
 import { clearTestDatabase, squareGeometry, startTestDatabase, stopTestDatabase } from "./helpers.js";
 

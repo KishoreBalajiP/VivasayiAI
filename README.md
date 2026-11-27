@@ -153,11 +153,11 @@ flowchart LR
 
 **A. Advisory chat (`POST /chat`)**
 
-1. `requireAuth` resolves the farmer. The rate limits are 30 per minute and 300 per day by default (`config/env.js`).
-2. `services/context.service.js` classifies the intent ([`src/ai/Intent.js`](src/ai/Intent.js): greeting, claim status, crop recommendation, disease diagnosis, irrigation, fertilizer, weather planning, general, unclear). It then loads only the sources that intent needs from the caller's own records.
+1. `requireAuth` resolves the farmer. The rate limits are 30 per minute and 300 per day by default (`src/config/env.js`).
+2. `src/services/context.service.js` classifies the intent ([`src/ai/Intent.js`](src/ai/Intent.js): greeting, claim status, crop recommendation, disease diagnosis, irrigation, fertilizer, weather planning, general, unclear). It then loads only the sources that intent needs from the caller's own records.
 3. Each context item is tagged `verified`, `user_provided`, `third_party`, `inferred`, `missing` or `stale`.
 4. [`src/ai/ContextSufficiency.js`](src/ai/ContextSufficiency.js) checks the intent's required slots (for example crop and district) once retrieval is done. If one is still unresolved, the prompt instructs the model to ask **one** targeted question.
-5. For knowledge intents, `performRAG` in [`services/chat.service.js`](services/chat.service.js) embeds the message with Cohere `embed-english-v3.0` and queries the Chroma collection (top-3 by default). The chunks go into the prompt fenced as data, and the response returns the source file names.
+5. For knowledge intents, `performRAG` in [`src/services/chat.service.js`](src/services/chat.service.js) embeds the message with Cohere `embed-english-v3.0` and queries the Chroma collection (top-3 by default). The chunks go into the prompt fenced as data, and the response returns the source file names.
 6. Gemini (`gemini-2.5-flash` by default) answers in the requested language, else the message's script, else the profile language.
 7. The turn is saved in the caller's `ChatSession`.
 
@@ -168,17 +168,17 @@ If Gemini refuses the call for quota or overload, the client gets 503 "AI servic
 1. **Draft.** The wizard creates a draft with `POST /claims`, which is idempotent through a client `idempotencyKey`. The server computes the claimed area from the drawn polygon and checks that it lies inside the farmer's registered parcel.
 2. **Evidence.** Photos go through `POST /claims/:id/evidence/presign`, then a browser PUT to S3, then `.../complete`. The server re-validates the stored object. Land documents use `/upload/presign`, then `POST /claims/:id/ownership` with a document category.
 3. **Submit** (`POST /claims/:id/submit`) does a compare-and-set from `draft` to `submitted`, sets `firstSubmittedAt` and `submissionRound`, then **awaits** `ensurePlan`. That writes one job per applicable step for this round: `ai_assessment` if photos exist; `land_documents` and `official_land_record` if documents exist; `weather` and `satellite`; then `engine`. A unique partial index on `{claimId, step, planKey}` stops a retried or concurrent submit from duplicating jobs. If the plan cannot be written, the claim stays submitted and the response is 503 "saved, checks not scheduled". A repeated submit, or the worker's reconcile sweep, recovers it.
-4. **Steps.** A runner claims the next due job under a 60 s lease ([`services/verificationJobs.service.js`](services/verificationJobs.service.js)) and runs it ([`services/verificationSteps.js`](services/verificationSteps.js)). The outcome is written as an append-only `VerificationEvidence` row.
+4. **Steps.** A runner claims the next due job under a 60 s lease ([`src/services/verificationJobs.service.js`](src/services/verificationJobs.service.js)) and runs it ([`src/services/verificationSteps.js`](src/services/verificationSteps.js)). The outcome is written as an append-only `VerificationEvidence` row.
 5. **Engine.** The `engine` job waits only for the steps the policy lists in `engineWaitsFor`. Satellite never blocks it. The engine then:
-   - computes the component outcomes ([`services/verificationComponents.js`](services/verificationComponents.js));
-   - runs the frozen rules and the policy ([`services/claimVerificationEngine.service.js`](services/claimVerificationEngine.service.js));
-   - writes the decision, or a hold, with the policy id and hash and the evidence references ([`services/claimVerification.service.js`](services/claimVerification.service.js)).
+   - computes the component outcomes ([`src/services/verificationComponents.js`](src/services/verificationComponents.js));
+   - runs the frozen rules and the policy ([`src/services/claimVerificationEngine.service.js`](src/services/claimVerificationEngine.service.js));
+   - writes the decision, or a hold, with the policy id and hash and the evidence references ([`src/services/claimVerification.service.js`](src/services/claimVerification.service.js)).
 6. **Late evidence.** A photo or document added after submit queues new jobs keyed by the evidence version. Resubmitting from `more_evidence_required` starts a new round.
 
 **C. Farmer status (`GET /claims/:id/progress`)**
 
 1. Ownership is checked first. Then, unless disabled, the read drains at most one due step within a 20 s budget.
-2. [`services/claimProgress.js`](services/claimProgress.js) builds the `progress-v1` view from persisted state only:
+2. [`src/services/claimProgress.js`](src/services/claimProgress.js) builds the `progress-v1` view from persisted state only:
    - the overall status;
    - six stages, each with a status, real timestamps and an explanation key;
    - required actions;
@@ -188,9 +188,9 @@ If Gemini refuses the call for quota or overload, the client gets 503 "AI servic
 
 **D. Failure and recovery**
 
-- **Provider errors** are classified ([`utils/providerErrors.js`](utils/providerErrors.js)) as quota, overload, timeout, network, auth/config, malformed, storage or defect, and retried with jittered backoff: 1 min, 5 min, 15 min, 1 h, 1 h, 3 h.
+- **Provider errors** are classified ([`src/utils/providerErrors.js`](src/utils/providerErrors.js)) as quota, overload, timeout, network, auth/config, malformed, storage or defect, and retried with jittered backoff: 1 min, 5 min, 15 min, 1 h, 1 h, 3 h.
 - **Dead jobs.** A job that runs out of attempts opens a labelled review case. Satellite and weather jobs are the exception, since they are supporting evidence only.
-- **Recovery sweeps** in [`services/verificationWorker.service.js`](services/verificationWorker.service.js):
+- **Recovery sweeps** in [`src/services/verificationWorker.service.js`](src/services/verificationWorker.service.js):
   - re-queue jobs that died from transient errors, after 6 h, for at most 2 rounds;
   - release claims stuck in `processing`;
   - reconcile submitted claims that have no plan;
@@ -277,7 +277,7 @@ Reading:
 | Containment and outside-parcel detection | Precision 1, recall 1 (n=300) |
 | Cross-farmer overlap review flag | Precision 1, recall 1 (n=300) |
 | Invalid geometry | Recall 1; 0 of 100 valid polygons wrongly rejected |
-| Area | Server acres exceed an ellipsoidal reference by a **median 0.63%**, systematically, because the formula uses a sphere with the WGS84 equatorial radius ([`services/parcelGeometry.service.js`](services/parcelGeometry.service.js)). Not changed, because stored areas would stop being comparable. Needs a product decision. |
+| Area | Server acres exceed an ellipsoidal reference by a **median 0.63%**, systematically, because the formula uses a sphere with the WGS84 equatorial radius ([`src/services/parcelGeometry.service.js`](src/services/parcelGeometry.service.js)). Not changed, because stored areas would stop being comparable. Needs a product decision. |
 
 These scores show that the code matches exact geometry. They say nothing about real cadastral boundaries.
 
@@ -350,10 +350,10 @@ The corpus is district statistics tables plus a geography file; it has no adviso
 |---|---|---|
 | Lambda entry | `handler` (HTTP via `serverless-http`) and `worker` (scheduled). Boot guards: required env, `assertProductionSafety()`, `assertPolicyConfigured()`. Listens on `PORT` (default 8000) outside Lambda | [`index.js`](index.js) |
 | Express app | helmet, CORS, request logger with a validated correlation id, JSON 1 MB, public `/`, `/health`, `/auth`; everything else behind `requireAuth` | [`app.js`](app.js) |
-| Login | `POST /auth/google {code}` exchanges the code with Cognito and verifies the id token. A legacy account is linked only when `email_verified` is true. Issues an HS256 access token (15 min default) carrying the role from Cognito groups | [`services/auth.service.js`](services/auth.service.js), [`utils/token.js`](utils/token.js) |
-| Authorisation | `requireAuth` verifies the session token; `requireRole("admin")` guards `/admin` | [`middlewares/auth.js`](middlewares/auth.js), [`middlewares/authorize.js`](middlewares/authorize.js) |
-| Rate limits | Per-user, in memory. Claim writes 15/h, evidence 60/h, claim reads 600/h (`RATE_LIMIT_DEFAULTS`). Chat 30/min and 300/day. Uploads 10/min | [`middlewares/rateLimit.js`](middlewares/rateLimit.js), [`config/env.js`](config/env.js) |
-| CORS | Allow-list from `CORS_ORIGINS`; exposes `Retry-After`, `x-request-id`, `RateLimit-Reset` | [`middlewares/cors.js`](middlewares/cors.js) |
+| Login | `POST /auth/google {code}` exchanges the code with Cognito and verifies the id token. A legacy account is linked only when `email_verified` is true. Issues an HS256 access token (15 min default) carrying the role from Cognito groups | [`src/services/auth.service.js`](src/services/auth.service.js), [`src/utils/token.js`](src/utils/token.js) |
+| Authorisation | `requireAuth` verifies the session token; `requireRole("admin")` guards `/admin` | [`src/middlewares/auth.js`](src/middlewares/auth.js), [`src/middlewares/authorize.js`](src/middlewares/authorize.js) |
+| Rate limits | Per-user, in memory. Claim writes 15/h, evidence 60/h, claim reads 600/h (`RATE_LIMIT_DEFAULTS`). Chat 30/min and 300/day. Uploads 10/min | [`src/middlewares/rateLimit.js`](src/middlewares/rateLimit.js), [`src/config/env.js`](src/config/env.js) |
+| CORS | Allow-list from `CORS_ORIGINS`; exposes `Retry-After`, `x-request-id`, `RateLimit-Reset` | [`src/middlewares/cors.js`](src/middlewares/cors.js) |
 
 #### Problems discovered and how they were addressed
 
@@ -370,11 +370,11 @@ The corpus is district statistics tables plus a geography file; it has no adviso
 
 | Component | Responsibility | Implementation |
 |---|---|---|
-| Profile and parcels | CRUD scoped by Cognito `sub`. Client-supplied area is ignored and the server computes it | [`services/farmProfile.service.js`](services/farmProfile.service.js), [`services/parcel.service.js`](services/parcel.service.js), [`models/FarmProfile.js`](models/FarmProfile.js) |
-| Geometry | Closed ring, finite in-range coordinates, no self-intersection, non-zero area. Spherical area with R = 6,378,137 m | [`services/parcelGeometry.service.js`](services/parcelGeometry.service.js) |
-| Claim spatial checks | Containment in the parcel (with tolerance), overlap with the farmer's own claims, remaining eligible area | [`services/claimSpatial.service.js`](services/claimSpatial.service.js) |
-| Cross-farmer overlap | Bounding-box pre-filter plus exact intersection. A **review signal only**, because shared boundaries and joint holdings are legitimate causes | [`services/crossFarmerOverlap.service.js`](services/crossFarmerOverlap.service.js), [`utils/geometryBbox.js`](utils/geometryBbox.js) |
-| Districts | Reference coordinates for weather and context | [`config/districts.js`](config/districts.js), [`scripts/seedDistricts.js`](scripts/seedDistricts.js) |
+| Profile and parcels | CRUD scoped by Cognito `sub`. Client-supplied area is ignored and the server computes it | [`src/services/farmProfile.service.js`](src/services/farmProfile.service.js), [`src/services/parcel.service.js`](src/services/parcel.service.js), [`src/models/FarmProfile.js`](src/models/FarmProfile.js) |
+| Geometry | Closed ring, finite in-range coordinates, no self-intersection, non-zero area. Spherical area with R = 6,378,137 m | [`src/services/parcelGeometry.service.js`](src/services/parcelGeometry.service.js) |
+| Claim spatial checks | Containment in the parcel (with tolerance), overlap with the farmer's own claims, remaining eligible area | [`src/services/claimSpatial.service.js`](src/services/claimSpatial.service.js) |
+| Cross-farmer overlap | Bounding-box pre-filter plus exact intersection. A **review signal only**, because shared boundaries and joint holdings are legitimate causes | [`src/services/crossFarmerOverlap.service.js`](src/services/crossFarmerOverlap.service.js), [`src/utils/geometryBbox.js`](src/utils/geometryBbox.js) |
+| Districts | Reference coordinates for weather and context | [`src/config/districts.js`](src/config/districts.js), [`scripts/seedDistricts.js`](scripts/seedDistricts.js) |
 
 **Measurements:** see Geometry above. **Known gaps:** the systematic +0.63% area bias, and Tiruvarur missing from the district list (37 entries).
 
@@ -384,13 +384,13 @@ The corpus is district statistics tables plus a geography file; it has no adviso
 
 | Component | Responsibility | Implementation |
 |---|---|---|
-| Intent and context | Classifies intent and loads only the needed sources, tagged by provenance | [`services/context.service.js`](services/context.service.js), [`src/ai/Intent.js`](src/ai/Intent.js) |
+| Intent and context | Classifies intent and loads only the needed sources, tagged by provenance | [`src/services/context.service.js`](src/services/context.service.js), [`src/ai/Intent.js`](src/ai/Intent.js) |
 | Sufficiency gate | Required slots per intent; one targeted follow-up | [`src/ai/ContextSufficiency.js`](src/ai/ContextSufficiency.js) |
 | Prompting | Templates; retrieved text fenced as data with an instruction to ignore embedded instructions | [`src/ai/PromptBuilder.js`](src/ai/PromptBuilder.js), [`src/ai/PromptTemplates.js`](src/ai/PromptTemplates.js) |
-| Model call and retrieval | Gemini via LangChain (25 s timeout, 1 retry by default); Cohere + Chroma retrieval with source attribution | [`services/chat.service.js`](services/chat.service.js), [`utils/aiTimeout.js`](utils/aiTimeout.js) |
-| Image turns | Photo diagnosis through the same model | [`services/chatImage.service.js`](services/chatImage.service.js) |
-| Weather | Open-Meteo forecast for the district's stored coordinates, with cache and staleness marking | [`services/weather.service.js`](services/weather.service.js) |
-| Ingestion | S3 CSVs to chunks to embeddings. The `table-v1` chunker gives every chunk the file, table and column context plus at least one data row | [`rag/ingest.js`](rag/ingest.js), [`rag/ingestHelpers.js`](rag/ingestHelpers.js) |
+| Model call and retrieval | Gemini via LangChain (25 s timeout, 1 retry by default); Cohere + Chroma retrieval with source attribution | [`src/services/chat.service.js`](src/services/chat.service.js), [`src/utils/aiTimeout.js`](src/utils/aiTimeout.js) |
+| Image turns | Photo diagnosis through the same model | [`src/services/chatImage.service.js`](src/services/chatImage.service.js) |
+| Weather | Open-Meteo forecast for the district's stored coordinates, with cache and staleness marking | [`src/services/weather.service.js`](src/services/weather.service.js) |
+| Ingestion | S3 CSVs to chunks to embeddings. The `table-v1` chunker gives every chunk the file, table and column context plus at least one data row | [`src/rag/ingest.js`](src/rag/ingest.js), [`src/rag/ingestHelpers.js`](src/rag/ingestHelpers.js) |
 
 There is **no soil data source**; the assistant recommends a soil test rather than guessing.
 
@@ -409,11 +409,11 @@ There is **no soil data source**; the assistant recommends a soil test rather th
 
 | Component | Responsibility | Implementation |
 |---|---|---|
-| State machine | Ten frozen states: `draft → submitted → processing → verified / partially_verified / more_evidence_required / rejected / out_of_limit / duplicate_area`; `withdrawn` from draft or submitted. Resubmit only from `more_evidence_required` | [`services/claimState.service.js`](services/claimState.service.js), [`models/LossClaim.js`](models/LossClaim.js) |
-| Claim service | Create (idempotent key), compare-and-set submit, resubmit and withdraw; `firstSubmittedAt`, `submissionRound` | [`services/claim.service.js`](services/claim.service.js) |
-| Plan scheduling | Awaited `ensurePlan` with `planKey`, `requestId`, `correlationId`; late-evidence plans | [`services/claimVerificationPipeline.service.js`](services/claimVerificationPipeline.service.js), [`services/verificationJobs.service.js`](services/verificationJobs.service.js) |
-| Photo evidence | Presign, direct S3 PUT, server re-validation, signed view URLs (max 10 images) | [`services/claimEvidence.service.js`](services/claimEvidence.service.js), [`services/s3.service.js`](services/s3.service.js) |
-| Land documents | Generic upload, then attach with a category. The claimant relationship selects which categories are expected | [`services/ownershipEvidence.service.js`](services/ownershipEvidence.service.js), [`services/uploadPresign.service.js`](services/uploadPresign.service.js), [`config/claimantEvidence.js`](config/claimantEvidence.js) |
+| State machine | Ten frozen states: `draft → submitted → processing → verified / partially_verified / more_evidence_required / rejected / out_of_limit / duplicate_area`; `withdrawn` from draft or submitted. Resubmit only from `more_evidence_required` | [`src/services/claimState.service.js`](src/services/claimState.service.js), [`src/models/LossClaim.js`](src/models/LossClaim.js) |
+| Claim service | Create (idempotent key), compare-and-set submit, resubmit and withdraw; `firstSubmittedAt`, `submissionRound` | [`src/services/claim.service.js`](src/services/claim.service.js) |
+| Plan scheduling | Awaited `ensurePlan` with `planKey`, `requestId`, `correlationId`; late-evidence plans | [`src/services/claimVerificationPipeline.service.js`](src/services/claimVerificationPipeline.service.js), [`src/services/verificationJobs.service.js`](src/services/verificationJobs.service.js) |
+| Photo evidence | Presign, direct S3 PUT, server re-validation, signed view URLs (max 10 images) | [`src/services/claimEvidence.service.js`](src/services/claimEvidence.service.js), [`src/services/s3.service.js`](src/services/s3.service.js) |
+| Land documents | Generic upload, then attach with a category. The claimant relationship selects which categories are expected | [`src/services/ownershipEvidence.service.js`](src/services/ownershipEvidence.service.js), [`src/services/uploadPresign.service.js`](src/services/uploadPresign.service.js), [`src/config/claimantEvidence.js`](src/config/claimantEvidence.js) |
 
 #### Problems discovered and how they were addressed
 
@@ -429,19 +429,19 @@ There is **no soil data source**; the assistant recommends a soil test rather th
 
 | Step | Provider | Behaviour | Implementation |
 |---|---|---|---|
-| `ai_assessment` | Gemini vision on stored photos | Each image has its own budget (25 s) and progress is checkpointed after each one. Malformed output under v1.1 is a retryable failure, not "uncertain" | [`services/claimAssessment.service.js`](services/claimAssessment.service.js), [`services/claimVision.service.js`](services/claimVision.service.js) |
-| `land_documents` | Gemini reading documents into structured fields | Advisory only. Tamil/Latin name matching. Document text treated as data. Retryable failures retry; documents already examined are skipped | [`services/landDocumentExamination.service.js`](services/landDocumentExamination.service.js) |
-| `official_land_record` | Provider-neutral HTTP adapter (`LAND_RECORD_PROVIDER_URL`) | Runs after `land_documents`. Without an authorised provider it returns `unavailable`, never a match | [`services/officialLandRecord.service.js`](services/officialLandRecord.service.js) |
-| `weather` | Open-Meteo archive around the event at the claim centroid | Supporting only; never rejects | [`services/weatherArchive.service.js`](services/weatherArchive.service.js) |
-| `satellite` | Copernicus Data Space: STAC discovery plus the Statistical API (Sentinel-2 L2A) | Per-pixel NDVI mean over the claim polygon, masking SCL classes 0, 1, 3, 8, 9, 10 (water is kept). Pre window event −40 to −5 days, post window +1 to +20 days. Reschedules until the post window closes. **Authenticated processing is off by default** (`SATELLITE_PROCESSING_ENABLED=false`) | [`services/satelliteVerification.service.js`](services/satelliteVerification.service.js), [`services/satellite/`](services/satellite/) |
+| `ai_assessment` | Gemini vision on stored photos | Each image has its own budget (25 s) and progress is checkpointed after each one. Malformed output under v1.1 is a retryable failure, not "uncertain" | [`src/services/claimAssessment.service.js`](src/services/claimAssessment.service.js), [`src/services/claimVision.service.js`](src/services/claimVision.service.js) |
+| `land_documents` | Gemini reading documents into structured fields | Advisory only. Tamil/Latin name matching. Document text treated as data. Retryable failures retry; documents already examined are skipped | [`src/services/landDocumentExamination.service.js`](src/services/landDocumentExamination.service.js) |
+| `official_land_record` | Provider-neutral HTTP adapter (`LAND_RECORD_PROVIDER_URL`) | Runs after `land_documents`. Without an authorised provider it returns `unavailable`, never a match | [`src/services/officialLandRecord.service.js`](src/services/officialLandRecord.service.js) |
+| `weather` | Open-Meteo archive around the event at the claim centroid | Supporting only; never rejects | [`src/services/weatherArchive.service.js`](src/services/weatherArchive.service.js) |
+| `satellite` | Copernicus Data Space: STAC discovery plus the Statistical API (Sentinel-2 L2A) | Per-pixel NDVI mean over the claim polygon, masking SCL classes 0, 1, 3, 8, 9, 10 (water is kept). Pre window event −40 to −5 days, post window +1 to +20 days. Reschedules until the post window closes. **Authenticated processing is off by default** (`SATELLITE_PROCESSING_ENABLED=false`) | [`src/services/satelliteVerification.service.js`](src/services/satelliteVerification.service.js), [`src/services/satellite/`](src/services/satellite/) |
 
 #### Problems discovered and how they were addressed
 
 | Problem found | Evidence | Fix | Code / test | Measured impact |
 |---|---|---|---|---|
 | Every live NDVI analysis returned "no valid statistics": the response was read at the wrong nesting level | Live run, 16 Oct | Parser accepts the real body; a recorded live response is now a fixture | NS-13 in [`tests/ndviStatistics.unit.test.js`](tests/ndviStatistics.unit.test.js) | All 12 live runs then returned a result: 9 analysed, 3 with no valid post-event statistics |
-| A 30% scene-level cloud filter rejected all monsoon imagery for small parcels | Live run | A separate 90% scene limit for parcel statistics; per-pixel masking does the rest. **A post-hoc change, disclosed in the manuscript**; thresholds unchanged | [`services/satellite/config.js`](services/satellite/config.js) | Analyses became possible; not calibrated |
-| The original proof-of-concept request was rejected by the live service (HTTP 400, missing `dataMask` output) | Live resolution check | The production request is used instead | [`poc/satellite/`](poc/satellite/) | — |
+| A 30% scene-level cloud filter rejected all monsoon imagery for small parcels | Live run | A separate 90% scene limit for parcel statistics; per-pixel masking does the rest. **A post-hoc change, disclosed in the manuscript**; thresholds unchanged | [`src/services/satellite/config.js`](src/services/satellite/config.js) | Analyses became possible; not calibrated |
+| The original proof-of-concept request was rejected by the live service (HTTP 400, missing `dataMask` output) | Live resolution check | The production request is used instead | [`src/poc/satellite/`](src/poc/satellite/) | — |
 | Satellite rows did not record the adapter outcome or per-window scenes | Research audit | `metadata.outcome` and `discovery.scenesByWindow` added; evidence fingerprints unchanged | PC-7 in [`tests/satelliteAdapter.unit.test.js`](tests/satelliteAdapter.unit.test.js) | — |
 | `land_documents` reported success even when every document hit a quota error | Code audit | Retryable failures throw so the job retries | VJ-19 in [`tests/verificationJobs.test.js`](tests/verificationJobs.test.js) | Regression-tested |
 
@@ -451,9 +451,9 @@ There is **no soil data source**; the assistant recommends a soil test rather th
 
 | Component | Responsibility | Implementation |
 |---|---|---|
-| Job model | Steps `ai_assessment`, `land_documents`, `official_land_record`, `satellite`, `weather`, `engine`; statuses `queued`, `running`, `succeeded`, `failed`, `dead`, `cancelled`; per-step timestamps and an attempt log | [`models/VerificationJob.js`](models/VerificationJob.js) |
-| Queue | Atomic claim-next with a 60 s lease plus heartbeat; owner-checked writes; jittered backoff; per-step attempts (7 for AI and documents, 5 otherwise); dependencies; `NON_BLOCKING_STEPS = [satellite]` | [`services/verificationJobs.service.js`](services/verificationJobs.service.js) |
-| Worker | `drainDueJobs` plus recovery sweeps; `runWorkerLoop` with graceful shutdown; Lambda `handleScheduledWorker` | [`services/verificationWorker.service.js`](services/verificationWorker.service.js) |
+| Job model | Steps `ai_assessment`, `land_documents`, `official_land_record`, `satellite`, `weather`, `engine`; statuses `queued`, `running`, `succeeded`, `failed`, `dead`, `cancelled`; per-step timestamps and an attempt log | [`src/models/VerificationJob.js`](src/models/VerificationJob.js) |
+| Queue | Atomic claim-next with a 60 s lease plus heartbeat; owner-checked writes; jittered backoff; per-step attempts (7 for AI and documents, 5 otherwise); dependencies; `NON_BLOCKING_STEPS = [satellite]` | [`src/services/verificationJobs.service.js`](src/services/verificationJobs.service.js) |
+| Worker | `drainDueJobs` plus recovery sweeps; `runWorkerLoop` with graceful shutdown; Lambda `handleScheduledWorker` | [`src/services/verificationWorker.service.js`](src/services/verificationWorker.service.js) |
 | Worker CLI | `npm run worker` with `--once` and `--requeue-dead [--dry-run]`. Refuses any database that is not on this machine unless `WORKER_ALLOW_REMOTE_DB=true` | [`scripts/worker.js`](scripts/worker.js) |
 | Scheduled deployment | CloudFormation: worker Lambda from the same image, EventBridge rule **DISABLED by default** | [`infra/verification-worker.yaml`](infra/verification-worker.yaml), [WORKER_RUNBOOK.md](docs/engineering/WORKER_RUNBOOK.md) |
 
@@ -472,11 +472,11 @@ There is **no soil data source**; the assistant recommends a soil test rather th
 
 | Component | Responsibility | Implementation |
 |---|---|---|
-| Component resolver | Ten components, each one of `verified`, `failed`, `unverified`, `unavailable`, `inconclusive`, `pending`, `requires_review`. Model-derived evidence is never authoritative. Review-case rows are excluded from satellite and weather | [`services/verificationComponents.js`](services/verificationComponents.js) |
-| Policies | Frozen, deep-frozen and hashed definitions (see [Core algorithms](#configuration-and-core-algorithms)) | [`config/verificationPolicy.js`](config/verificationPolicy.js) |
-| Rule engine | Pure. Rules in order: claim window, event type, area allowance, containment, own-claim overlap, remaining area, AI check. Then the policy gate or hold | [`services/claimVerificationEngine.service.js`](services/claimVerificationEngine.service.js) |
-| Verification service | Gathers facts, runs the engine, persists the decision or hold, and writes the `ClaimAudit` row | [`services/claimVerification.service.js`](services/claimVerification.service.js) |
-| Manual review and overrides | Review cases; admin override of a decision, and of a `submitted` claim only when it is held, each recorded as an immutable `AdminAction` + `ClaimAudit` row | [`services/manualReview.service.js`](services/manualReview.service.js), [`services/adminOverrideRules.service.js`](services/adminOverrideRules.service.js), [`services/admin.service.js`](services/admin.service.js) |
+| Component resolver | Ten components, each one of `verified`, `failed`, `unverified`, `unavailable`, `inconclusive`, `pending`, `requires_review`. Model-derived evidence is never authoritative. Review-case rows are excluded from satellite and weather | [`src/services/verificationComponents.js`](src/services/verificationComponents.js) |
+| Policies | Frozen, deep-frozen and hashed definitions (see [Core algorithms](#configuration-and-core-algorithms)) | [`src/config/verificationPolicy.js`](src/config/verificationPolicy.js) |
+| Rule engine | Pure. Rules in order: claim window, event type, area allowance, containment, own-claim overlap, remaining area, AI check. Then the policy gate or hold | [`src/services/claimVerificationEngine.service.js`](src/services/claimVerificationEngine.service.js) |
+| Verification service | Gathers facts, runs the engine, persists the decision or hold, and writes the `ClaimAudit` row | [`src/services/claimVerification.service.js`](src/services/claimVerification.service.js) |
+| Manual review and overrides | Review cases; admin override of a decision, and of a `submitted` claim only when it is held, each recorded as an immutable `AdminAction` + `ClaimAudit` row | [`src/services/manualReview.service.js`](src/services/manualReview.service.js), [`src/services/adminOverrideRules.service.js`](src/services/adminOverrideRules.service.js), [`src/services/admin.service.js`](src/services/admin.service.js) |
 
 #### Problems discovered and how they were addressed
 
@@ -493,11 +493,11 @@ There is **no soil data source**; the assistant recommends a soil test rather th
 
 | Component | Responsibility | Implementation |
 |---|---|---|
-| Farmer progress | `progress-v1` builder and loader; a machine-readable vocabulary shared with the frontend | [`services/claimProgress.js`](services/claimProgress.js), [`services/claimProgress.service.js`](services/claimProgress.service.js), [`progress-contract-v1.json`](docs/architecture/progress-contract-v1.json) |
-| Farmer evidence view | `GET /claims/:id/verification` with an `audience: "farmer"` projection (no review cases, results or internal metadata) | [`services/verificationEvidence.service.js`](services/verificationEvidence.service.js) |
-| Reviewer diagnostics | Jobs, attempts, error codes, evidence, review cases, satellite internals, audit trail; reasoned requeue | [`services/verificationDiagnostics.service.js`](services/verificationDiagnostics.service.js) |
-| Admin queue and dashboard | Queue with filters including `held`; dashboard; investigation | [`services/adminQueue.service.js`](services/adminQueue.service.js), [`services/adminDashboard.service.js`](services/adminDashboard.service.js) |
-| Appeals | Farmer appeal of an eligible decision; admin resolution | [`services/appeal.service.js`](services/appeal.service.js) |
+| Farmer progress | `progress-v1` builder and loader; a machine-readable vocabulary shared with the frontend | [`src/services/claimProgress.js`](src/services/claimProgress.js), [`src/services/claimProgress.service.js`](src/services/claimProgress.service.js), [`progress-contract-v1.json`](docs/architecture/progress-contract-v1.json) |
+| Farmer evidence view | `GET /claims/:id/verification` with an `audience: "farmer"` projection (no review cases, results or internal metadata) | [`src/services/verificationEvidence.service.js`](src/services/verificationEvidence.service.js) |
+| Reviewer diagnostics | Jobs, attempts, error codes, evidence, review cases, satellite internals, audit trail; reasoned requeue | [`src/services/verificationDiagnostics.service.js`](src/services/verificationDiagnostics.service.js) |
+| Admin queue and dashboard | Queue with filters including `held`; dashboard; investigation | [`src/services/adminQueue.service.js`](src/services/adminQueue.service.js), [`src/services/adminDashboard.service.js`](src/services/adminDashboard.service.js) |
+| Appeals | Farmer appeal of an eligible decision; admin resolution | [`src/services/appeal.service.js`](src/services/appeal.service.js) |
 
 #### Problems discovered and how they were addressed
 
@@ -512,7 +512,7 @@ There is **no soil data source**; the assistant recommends a soil test rather th
 
 ### Verification policies
 
-Policies are frozen objects in [`config/verificationPolicy.js`](config/verificationPolicy.js). Each decision stores `{id, hash}`; the hash covers the merged rule values, not just the id. Select a policy with `CLAIM_VERIFICATION_POLICY`; an unknown id fails at boot.
+Policies are frozen objects in [`src/config/verificationPolicy.js`](src/config/verificationPolicy.js). Each decision stores `{id, hash}`; the hash covers the merged rule values, not just the id. Select a policy with `CLAIM_VERIFICATION_POLICY`; an unknown id fails at boot.
 
 | Policy | Gate | AI-only "no damage" | Technical failure | Claim window measured at | Engine waits for |
 |---|---|---|---|---|---|
@@ -578,7 +578,7 @@ For a real server, copy `.env.example` to `.env` and fill it in. Never commit `.
 
 ## Environment variables and configuration
 
-`config/env.js` loads `.env` with dotenv, except when the process environment sets `VIVASAYI_SKIP_DOTENV=1`. The test configuration and the e2e harness always set it, so a developer's `.env` can never reach a test. Every key is in [`.env.example`](.env.example), and a full table with defaults and scopes is in [ENVIRONMENT_VARIABLES.md](docs/engineering/ENVIRONMENT_VARIABLES.md). The most important ones:
+`src/config/env.js` loads `.env` with dotenv, except when the process environment sets `VIVASAYI_SKIP_DOTENV=1`. The test configuration and the e2e harness always set it, so a developer's `.env` can never reach a test. Every key is in [`.env.example`](.env.example), and a full table with defaults and scopes is in [ENVIRONMENT_VARIABLES.md](docs/engineering/ENVIRONMENT_VARIABLES.md). The most important ones:
 
 | Variable | Purpose | Default | Required |
 |---|---|---|---|
@@ -746,19 +746,19 @@ Saved results are historical. The research rules are: dated files are written on
 | Path | Responsibility |
 |---|---|
 | [`index.js`](index.js), [`app.js`](app.js) | Lambda handlers (`handler`, `worker`) and boot guards; Express app and middleware order |
-| [`config/`](config/) | Environment and seams (`env.js`), verification policies, claimant-evidence table, districts, MongoDB connection |
-| [`routes/`](routes/), [`controllers/`](controllers/) | HTTP layer (thin) |
-| [`middlewares/`](middlewares/) | Auth, roles, CORS, rate limits, request logging, errors |
-| [`services/`](services/) | Domain logic: chat and context, claims, evidence, verification queue, steps and engine, satellite (`services/satellite/`), progress, admin, appeals |
+| [`src/config/`](src/config/) | Environment and seams (`env.js`), verification policies, claimant-evidence table, districts, MongoDB connection |
+| [`src/routes/`](src/routes/), [`src/controllers/`](src/controllers/) | HTTP layer (thin) |
+| [`src/middlewares/`](src/middlewares/) | Auth, roles, CORS, rate limits, request logging, errors |
+| [`src/services/`](src/services/) | Domain logic: chat and context, claims, evidence, verification queue, steps and engine, satellite (`src/services/satellite/`), progress, admin, appeals |
 | [`src/ai/`](src/ai/) | Intent classification, context sufficiency, prompts, AI configuration |
-| [`models/`](models/) | Mongoose schemas (claims, assessments, audits, evidence, jobs, profiles, sessions, images, appeals) |
-| [`utils/`](utils/) | Provider-error taxonomy, AI timeout, tokens, validation schemas, geometry helpers, logger |
-| [`rag/`](rag/) | Knowledge ingestion, table chunker, local evaluation index |
+| [`src/models/`](src/models/) | Mongoose schemas (claims, assessments, audits, evidence, jobs, profiles, sessions, images, appeals) |
+| [`src/utils/`](src/utils/) | Provider-error taxonomy, AI timeout, tokens, validation schemas, geometry helpers, logger |
+| [`src/rag/`](src/rag/) | Knowledge ingestion, table chunker, local evaluation index |
 | [`scripts/`](scripts/) | Worker CLI, seeding, migrations, e2e harness (`scripts/e2e/`), acceptance runner (`scripts/acceptance/`), synthetic evaluation (`scripts/eval/`), live studies (`scripts/live/`) |
 | [`tests/`](tests/) | Vitest suites (81 files) and fixtures, including the engine golden fixture and a recorded live Copernicus response |
 | [`infra/`](infra/) | CloudFormation for the scheduled worker (not deployed by CI) |
-| [`poc/`](poc/) | Historical satellite proof of concept (its live request never worked) |
-| [`docs/`](docs/) | Product, architecture, engineering, decisions, planning and research (evaluation results, live studies, manuscript) |
+| [`src/poc/`](src/poc/) | Historical satellite proof of concept (its live request never worked) |
+| [`docs/`](docs/) | Product, architecture, engineering, decisions and research (evaluation results, live studies, manuscript) |
 | `test-results/`, `.rag-local/` | Local, gitignored outputs (acceptance reports, Playwright artifacts, local RAG indexes) |
 
 ---

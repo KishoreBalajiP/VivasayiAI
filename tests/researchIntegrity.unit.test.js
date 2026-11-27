@@ -24,9 +24,9 @@ import {
   outputPath,
   summarizeRun,
 } from "../scripts/live/satelliteCaseStudies.js";
-import { resolveSatelliteConfig, SATELLITE_ADAPTER_VERSION } from "../services/satellite/config.js";
-import { EVALSCRIPT_HASH } from "../services/satellite/ndviStatistics.js";
-import { POLICY_IDS, resolvePolicy } from "../config/verificationPolicy.js";
+import { resolveSatelliteConfig, SATELLITE_ADAPTER_VERSION } from "../src/services/satellite/config.js";
+import { EVALSCRIPT_HASH } from "../src/services/satellite/ndviStatistics.js";
+import { POLICY_IDS, resolvePolicy } from "../src/config/verificationPolicy.js";
 
 // Research integrity: dated results are write-once and pinned by hash, every prose number in the
 // manuscript is generated and traceable, and the satellite case-study script records its provenance

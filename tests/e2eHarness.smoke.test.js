@@ -17,7 +17,7 @@ import os from "node:os";
 import path from "node:path";
 import { createScenarioClient } from "../scripts/e2e/lib/scenarioClient.js";
 import { fixtureJpeg } from "../scripts/e2e/lib/fixtureImage.js";
-import { resolvePolicy } from "../config/verificationPolicy.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

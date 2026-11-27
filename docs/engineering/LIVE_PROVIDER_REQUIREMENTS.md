@@ -50,7 +50,7 @@ Every new photo set (a photo added after submit) starts its own retry chain. Adm
 
 - **Keys:** `MY_AWS_REGION`, `MY_AWS_ACCESS_KEY_ID`, `MY_AWS_SECRET_ACCESS_KEY`, `S3_BUCKET`.
 - **The app** needs `PutObject` (presigned uploads), `GetObject`, `HeadObject` and `DeleteObject` under `uploads/` (chat images, land documents, and claim photos at `uploads/claims/<claimId>/...`).
-- **Knowledge tooling** (`npm run rag:build-local`, the RAG evaluation) needs only `GetObject` and `HeadObject` on the knowledge CSV keys. `rag/buildLocalIndex.js` wraps the client (`createReadOnlyS3`) and refuses any other command, bucket, key off its 60-key allow-list, and anything under `uploads/` or `claims/`. That guard is code, not policy: give these scripts a **separate IAM principal with read-only access** to the knowledge keys.
+- **Knowledge tooling** (`npm run rag:build-local`, the RAG evaluation) needs only `GetObject` and `HeadObject` on the knowledge CSV keys. `src/rag/buildLocalIndex.js` wraps the client (`createReadOnlyS3`) and refuses any other command, bucket, key off its 60-key allow-list, and anything under `uploads/` or `claims/`. That guard is code, not policy: give these scripts a **separate IAM principal with read-only access** to the knowledge keys.
 
 ## Copernicus Data Space Ecosystem (CDSE)
 
@@ -78,4 +78,4 @@ Every new photo set (a photo added after submit) starts its own retry chain. Adm
 
 ## Official land records
 
-No authorised Tamil Nadu land-record API is available. `services/officialLandRecord.service.js` is a provider-neutral adapter: without `LAND_RECORD_PROVIDER_URL` and `LAND_RECORD_API_KEY` it returns `unavailable`, never a match. Claimant rights can only be reviewed manually.
+No authorised Tamil Nadu land-record API is available. `src/services/officialLandRecord.service.js` is a provider-neutral adapter: without `LAND_RECORD_PROVIDER_URL` and `LAND_RECORD_API_KEY` it returns `unavailable`, never a match. Claimant rights can only be reviewed manually.

@@ -3,7 +3,7 @@ import { selectTemplate } from "./PromptTemplates.js";
 import { IMAGE_DIAGNOSIS_FOCUS } from "./ImageDiagnosisTemplates.js";
 import { formatHistory } from "./ConversationFormatter.js";
 import AIConfig from "./AIConfig.js";
-import ApiError from "../../utils/ApiError.js";
+import ApiError from "../utils/ApiError.js";
 
 // Single source of prompt construction. Controllers/services must never manually
 // concatenate prompts (12_Technical_Guidelines: "No duplicated prompt logic").

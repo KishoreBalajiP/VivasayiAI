@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import logger from "../utils/logger.js";
 import { env, validateEnv, INGEST_REQUIRED } from "../config/env.js";
-import AIConfig from "../src/ai/AIConfig.js";
+import AIConfig from "../ai/AIConfig.js";
 import { ragCollectionName, ragMaxRowsPerFile } from "../config/ragConfig.js";
 import { shouldIngestKey, parseCsv, tableToChunks, chunkId, sha256Hex, CHUNKERS, DEFAULT_MAX_CHARS } from "./ingestHelpers.js";
 import { writeLocalIndex } from "./localIndex.js";
@@ -25,7 +25,7 @@ export { writeLocalIndex };
 // rag/buildLocalIndex.js builds the evaluation indexes from a fixed allow-list of keys instead of a
 // bucket listing.
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const LOCAL_INDEX_ROOT = join(root, ".rag-local", "indexes");
 export const LOCAL_REQUIRED = ["MY_AWS_ACCESS_KEY_ID", "MY_AWS_SECRET_ACCESS_KEY", "S3_BUCKET", "COHERE_API_KEY"];
 export const EMBEDDING_INPUT_TYPE = "search_document"; // CohereEmbeddings.embedDocuments
@@ -108,7 +108,7 @@ export const chunkFile = async ({ key, text, chunker = CHUNKERS.TABLE_V1, maxRow
   if (chunker === CHUNKERS.LEGACY_E9B779D) {
     // Evaluation-only copy of the format that built the production collection; loaded on demand so
     // the production ingestion path never depends on scripts/live.
-    const { legacyChunks } = await import("../scripts/live/lib/legacyChunker.e9b779d.js");
+    const { legacyChunks } = await import("../../scripts/live/lib/legacyChunker.e9b779d.js");
     const result = await legacyChunks({ key, csvContent: String(text ?? ""), maxRows, bucket });
     const chunks = result.chunks.map((chunk) => ({
       id: chunkId({ key, index: chunk.metadata.chunk_index, text: chunk.text }),

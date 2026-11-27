@@ -13,8 +13,8 @@ import { ProviderError, classifyProviderError, PROVIDER_ERROR_KINDS, PROVIDER_ER
 import {
   CLAIM_LOSS_ASSESSMENT_VERSION,
   CLAIM_LOSS_OBSERVATION_FIELDS,
-} from "../src/ai/ClaimLossVisionTemplates.js";
-import AIConfig from "../src/ai/AIConfig.js";
+} from "../ai/ClaimLossVisionTemplates.js";
+import AIConfig from "../ai/AIConfig.js";
 
 // E9-S4 (ADR-019) — Claim Evidence AI Assessment (internal service, NO public endpoint; §18).
 //

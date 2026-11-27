@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { analyzeQuery, retrieveEvidence, scoreHit } from "../rag/retrieve.js";
-import { advisoryToChunks, tableToChunks, MIN_ADVISORY_BODY_CHARS } from "../rag/ingestHelpers.js";
-import { dropMenuRuns, extractLinks, htmlToText, isCrawlableLink } from "../rag/advisorySources.js";
+import { analyzeQuery, retrieveEvidence, scoreHit } from "../src/rag/retrieve.js";
+import { advisoryToChunks, tableToChunks, MIN_ADVISORY_BODY_CHARS } from "../src/rag/ingestHelpers.js";
+import { dropMenuRuns, extractLinks, htmlToText, isCrawlableLink } from "../src/rag/advisorySources.js";
 import { agreement, buildPool, disagreements, finalQrels, humanMetrics, poolId, validateLabels } from "../scripts/live/lib/ragHumanEval.js";
 import { answerableMetrics } from "../scripts/live/ragMetrics.js";
 

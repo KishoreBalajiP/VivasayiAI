@@ -10,12 +10,12 @@ import { model, performRAG } from "./chat.service.js";
 import { getObject } from "./s3.service.js";
 import { analyzeImage } from "./vision.service.js";
 import { assembleContextAndRender } from "./context.service.js";
-import { INTENTS } from "../src/ai/Intent.js";
+import { INTENTS } from "../ai/Intent.js";
 import { getByUser as getFarmProfile } from "./farmProfile.service.js";
 import { getForUser, deriveTitle } from "./chatSession.service.js";
-import { buildImageDiagnosisPrompt } from "../src/ai/PromptBuilder.js";
-import { cleanupResponse } from "../src/ai/ResponseCleanup.js";
-import AIConfig from "../src/ai/AIConfig.js";
+import { buildImageDiagnosisPrompt } from "../ai/PromptBuilder.js";
+import { cleanupResponse } from "../ai/ResponseCleanup.js";
+import AIConfig from "../ai/AIConfig.js";
 
 // E3 (D-22 Option 1): the image diagnosis pipeline — the synchronous flow approved in D-41:
 //   uploadId (owned) → image from private S3 → machine-vision observation (Gemini 2.5 Flash,

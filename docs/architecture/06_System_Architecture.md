@@ -55,13 +55,13 @@ flowchart LR
 
 | Area | Today | Where |
 |---|---|---|
-| Authentication | Cognito token verified once at `POST /auth/google`; the backend issues its own HS256 session tokens; `requireAuth` verifies them on every request; resources are scoped by Cognito `sub` (ADR-013, ADR-018) | `routes/auth.js`, `middlewares/auth.js`, `utils/token.js` |
-| Weather | Proxied by the backend (`GET /weather`); the frontend no longer calls Open-Meteo | `routes/weather.js` |
+| Authentication | Cognito token verified once at `POST /auth/google`; the backend issues its own HS256 session tokens; `requireAuth` verifies them on every request; resources are scoped by Cognito `sub` (ADR-013, ADR-018) | `src/routes/auth.js`, `src/middlewares/auth.js`, `src/utils/token.js` |
+| Weather | Proxied by the backend (`GET /weather`); the frontend no longer calls Open-Meteo | `src/routes/weather.js` |
 | Claims | Wizard, evidence uploads, submit with a durable plan of verification jobs, deterministic engine with a versioned policy (default `v1.1-safe-ai`), farmer progress contract | [CLAIM_FLOW.md](CLAIM_FLOW.md), [PROGRESS_CONTRACT_v1.md](PROGRESS_CONTRACT_v1.md) |
 | Verification runners | Scheduled worker (`index.worker`, `infra/verification-worker.yaml`; **not deployed**), local `npm run worker`, one job per owner poll, `POST /claims/:id/verify` | [JOB_ORCHESTRATION.md](../engineering/JOB_ORCHESTRATION.md), [WORKER_RUNBOOK.md](../engineering/WORKER_RUNBOOK.md) |
 | Satellite | Sentinel-2 discovery (anonymous) and optional NDVI processing (off by default); supporting only, never blocks a decision | [SATELLITE_LIMITATIONS.md](../engineering/SATELLITE_LIMITATIONS.md) |
-| Knowledge retrieval | Production chat reads the original `farming-documents` collection; the new table chunker builds local evaluation indexes only (ADR-023) | `rag/` |
-| Dev and test seams | Mock storage, dev storage receiver, mock weather and satellite, hermetic e2e harness; refused at boot in production or on Lambda (ADR-024) | `config/env.js` `assertProductionSafety` |
+| Knowledge retrieval | Production chat reads the original `farming-documents` collection; the new table chunker builds local evaluation indexes only (ADR-023) | `src/rag/` |
+| Dev and test seams | Mock storage, dev storage receiver, mock weather and satellite, hermetic e2e harness; refused at boot in production or on Lambda (ADR-024) | `src/config/env.js` `assertProductionSafety` |
 | Deployment | CI runs the tests, then (on `main` only) builds the image and updates the API Lambda with an immutable commit-SHA tag. The worker and the frontend are not deployed | [14_Deployment.md](../engineering/14_Deployment.md) |
 
 ## 1. Overall architecture (today)
@@ -132,7 +132,7 @@ flowchart LR
 | Framework | Express 5 (ESM), `serverless-http` wrapper |
 | Entry | `index.js` — strict CORS allow-list (`CORS_ORIGINS`), `express.json({ limit: '1mb' })`, top-level `await connectDB()`, mounts `/auth`, `/chat`, `/chatsessions`, `/weather`, `/profile` |
 | Runtime | Node 24 (AWS Lambda base image), Docker → ECR |
-| Module structure | `config/` · `controllers/` · `models/` · `routes/` · `rag/` · `utils/` |
+| Module structure | `src/config/` · `src/controllers/` · `src/models/` · `src/routes/` · `src/rag/` · `src/utils/` |
 | Deployment | GitHub Actions (`deploy-lambda.yml`) builds image, pushes to ECR, updates Lambda `tnFarmingAssistant` on push to `main` |
 | AI integration (today) | `chat.controller` calls **Gemini directly** (`ChatGoogleGenerativeAI`) — no adapter layer yet (F-45) |
 
@@ -175,8 +175,8 @@ sequenceDiagram
 - **LLM:** Gemini 2.5 Flash (`ChatGoogleGenerativeAI`, `maxOutputTokens: 2048`) — **called directly today; a Model Adapter (F-45, ADR-015) will make the provider configurable** (Llama/Qwen/Mistral/self-hosted).
 - **Embeddings:** Cohere `embed-english-v3.0` (1024 dims) — used for both ingestion and query.
 - **Vector store:** ChromaDB Cloud, tenant `CHROMA_TENANT`, database `CHROMA_DATABASE`, collection `farming-documents`.
-- **Ingestion:** `rag/ingest.js` — S3 CSV → split (1000 chars / 200 overlap) → Cohere embeddings → ChromaDB. Manual run; not scheduled.
-- **Prompt:** one static system prompt (`utils/prompts.js`) with `{{...}}` placeholders that are **not substituted** (gap F-20 — to be filled by the Context Engine).
+- **Ingestion:** `src/rag/ingest.js` — S3 CSV → split (1000 chars / 200 overlap) → Cohere embeddings → ChromaDB. Manual run; not scheduled.
+- **Prompt:** one static system prompt (`src/utils/prompts.js`) with `{{...}}` placeholders that are **not substituted** (gap F-20 — to be filled by the Context Engine).
 - **Memory:** last 6 messages appended as "Previous conversation context." Long-term **Farm Memory** (F-47) is planned.
 
 Full detail: [09_AI_Architecture.md](09_AI_Architecture.md).

@@ -16,10 +16,10 @@ vi.mock("chromadb", () => ({ CloudClient: class { getCollection(...a) { return m
 vi.mock("@langchain/cohere", () => ({ CohereEmbeddings: class { embedQuery(...a) { return mocks.embedQuery(...a); } } }));
 vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class { generate(...a) { return mocks.generate(...a); } } }));
 
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import VerificationJob from "../models/VerificationJob.js";
-import { ensureDefaultExecutors, setExecutor } from "../services/verificationJobs.service.js";
-import { getVerificationEvidenceView } from "../services/verificationEvidence.service.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import { ensureDefaultExecutors, setExecutor } from "../src/services/verificationJobs.service.js";
+import { getVerificationEvidenceView } from "../src/services/verificationEvidence.service.js";
 import { adminHeader, api, authHeader, startTestDatabase, stopTestDatabase, squareGeometry } from "./helpers.js";
 import {
   OBSERVATIONS,
@@ -153,7 +153,7 @@ describe("farmer verification view leaks nothing internal (VL)", () => {
     await uploadPhoto(farmer.user, claimId);
     await submitClaim(farmer.user, claimId);
     await runQueue(claimId);
-    const stored = await (await import("../models/ClaimAssessment.js")).default.findOne({ claimId }).lean();
+    const stored = await (await import("../src/models/ClaimAssessment.js")).default.findOne({ claimId }).lean();
     expect(stored.state).toBe("verified");
     expect(stored.policy.hash).toMatch(/^[0-9a-f]{64}$/);
     expect(stored.model).toBeTruthy();

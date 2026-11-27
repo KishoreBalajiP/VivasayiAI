@@ -372,7 +372,7 @@
   },
   "PolicyCountWord": {
     "value": "three",
-    "source": "config/verificationPolicy.js",
+    "source": "src/config/verificationPolicy.js",
     "pointer": "POLICY_IDS.length",
     "formatter": "word",
     "raw": 3
@@ -386,77 +386,77 @@
   },
   "PolicyComponentsCapWord": {
     "value": "Ten",
-    "source": "config/verificationPolicy.js",
+    "source": "src/config/verificationPolicy.js",
     "pointer": "COMPONENTS.length",
     "formatter": "capitalWord",
     "raw": 10
   },
   "PolicyOutcomesWord": {
     "value": "seven",
-    "source": "config/verificationPolicy.js",
+    "source": "src/config/verificationPolicy.js",
     "pointer": "COMPONENT_OUTCOMES.length",
     "formatter": "word",
     "raw": 7
   },
   "SatPreWindowFarDays": {
     "value": "40",
-    "source": "config/verificationPolicy.js",
+    "source": "src/config/verificationPolicy.js",
     "pointer": "resolvePolicy(id).satellite, equal for v1-legacy, v2-components, v1.1-safe-ai: preWindowDays[0]",
     "formatter": "integer",
     "raw": 40
   },
   "SatPreWindowNearDays": {
     "value": "5",
-    "source": "config/verificationPolicy.js",
+    "source": "src/config/verificationPolicy.js",
     "pointer": "resolvePolicy(id).satellite, equal for v1-legacy, v2-components, v1.1-safe-ai: preWindowDays[1]",
     "formatter": "integer",
     "raw": 5
   },
   "SatPostWindowNearDays": {
     "value": "1",
-    "source": "config/verificationPolicy.js",
+    "source": "src/config/verificationPolicy.js",
     "pointer": "resolvePolicy(id).satellite, equal for v1-legacy, v2-components, v1.1-safe-ai: postWindowDays[0]",
     "formatter": "integer",
     "raw": 1
   },
   "SatPostWindowFarDays": {
     "value": "20",
-    "source": "config/verificationPolicy.js",
+    "source": "src/config/verificationPolicy.js",
     "pointer": "resolvePolicy(id).satellite, equal for v1-legacy, v2-components, v1.1-safe-ai: postWindowDays[1]",
     "formatter": "integer",
     "raw": 20
   },
   "SatNdviDropSupport": {
     "value": "0.15",
-    "source": "config/verificationPolicy.js",
+    "source": "src/config/verificationPolicy.js",
     "pointer": "resolvePolicy(id).satellite, equal for v1-legacy, v2-components, v1.1-safe-ai: ndviDropSupport",
     "formatter": "fixed2",
     "raw": 0.15
   },
   "SatMinValidPixelFraction": {
     "value": "0.6",
-    "source": "config/verificationPolicy.js",
+    "source": "src/config/verificationPolicy.js",
     "pointer": "resolvePolicy(id).satellite, equal for v1-legacy, v2-components, v1.1-safe-ai: minValidPixelFraction",
     "formatter": "fixed1",
     "raw": 0.6
   },
   "SatSceneCloudMaxPercent": {
     "value": "30",
-    "source": "services/satellite/config.js",
+    "source": "src/services/satellite/config.js",
     "pointer": "resolveSatelliteConfig({}).cloudMaxFraction (x100)",
     "formatter": "integer",
     "raw": 30
   },
   "SatProcessingSceneCloudMaxPercent": {
     "value": "90",
-    "source": "services/satellite/config.js",
+    "source": "src/services/satellite/config.js",
     "pointer": "resolveSatelliteConfig({}).processingSceneCloudMax (x100)",
     "formatter": "integer",
     "raw": 90
   },
   "AiTimeoutSeconds": {
     "value": "25",
-    "source": "utils/aiTimeout.js",
+    "source": "src/utils/aiTimeout.js",
     "pointer": "getDefaultTimeoutMs() with GEMINI_TIMEOUT_MS unset (ms / 1000)",
     "formatter": "integer",
     "raw": 25
@@ -470,14 +470,14 @@
   },
   "ClaimWritesPerHourWord": {
     "value": "fifteen",
-    "source": "config/env.js",
+    "source": "src/config/env.js",
     "pointer": "RATE_LIMIT_DEFAULTS.claimWrites (current default, owner decision D5)",
     "formatter": "word",
     "raw": 15
   },
   "EvidenceRequestsPerHour": {
     "value": "60",
-    "source": "config/env.js",
+    "source": "src/config/env.js",
     "pointer": "RATE_LIMIT_DEFAULTS.evidence (current default, owner decision D5)",
     "formatter": "integer",
     "raw": 60

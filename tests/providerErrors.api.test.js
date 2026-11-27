@@ -11,25 +11,25 @@ const mocks = vi.hoisted(() => ({ generate: vi.fn(), getCollection: vi.fn(), emb
 vi.mock("chromadb", () => ({ CloudClient: class { getCollection(...a) { return mocks.getCollection(...a); } } }));
 vi.mock("@langchain/cohere", () => ({ CohereEmbeddings: class { embedQuery(...a) { return mocks.embedQuery(...a); } } }));
 vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class { generate(...a) { return mocks.generate(...a); } } }));
-vi.mock("../services/weather.service.js", () => ({ getWeather: (...a) => mocks.weather(...a) }));
+vi.mock("../src/services/weather.service.js", () => ({ getWeather: (...a) => mocks.weather(...a) }));
 
-import ChatSession from "../models/ChatSession.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import ClaimEvidence from "../models/ClaimEvidence.js";
-import District from "../models/District.js";
-import LossClaim from "../models/LossClaim.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import VerificationJob from "../models/VerificationJob.js";
-import logger from "../utils/logger.js";
-import ImageRecord from "../models/ImageRecord.js";
-import { putObject } from "../services/s3.service.js";
-import { _resetCollectionCache, generateResponse } from "../services/chat.service.js";
-import { analyzeClaimImage } from "../services/claimVision.service.js";
-import claimAssessmentService from "../services/claimAssessment.service.js";
-import { resolvePolicy } from "../config/verificationPolicy.js";
-import { queryOfficialLandRecord } from "../services/officialLandRecord.service.js";
-import { drain, enqueue, ensureDefaultExecutors, setExecutor } from "../services/verificationJobs.service.js";
+import ChatSession from "../src/models/ChatSession.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import ClaimEvidence from "../src/models/ClaimEvidence.js";
+import District from "../src/models/District.js";
+import LossClaim from "../src/models/LossClaim.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import logger from "../src/utils/logger.js";
+import ImageRecord from "../src/models/ImageRecord.js";
+import { putObject } from "../src/services/s3.service.js";
+import { _resetCollectionCache, generateResponse } from "../src/services/chat.service.js";
+import { analyzeClaimImage } from "../src/services/claimVision.service.js";
+import claimAssessmentService from "../src/services/claimAssessment.service.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
+import { queryOfficialLandRecord } from "../src/services/officialLandRecord.service.js";
+import { drain, enqueue, ensureDefaultExecutors, setExecutor } from "../src/services/verificationJobs.service.js";
 import {
   api,
   authHeader,

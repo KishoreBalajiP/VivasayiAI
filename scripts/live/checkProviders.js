@@ -23,7 +23,7 @@ if (existsSync(outFile)) {
   process.exit(error.exitCode);
 }
 
-const { env } = await import("../../config/env.js");
+const { env } = await import("../../src/config/env.js");
 const results = { date, checks: {} };
 const redact = (message) => String(message || "").replace(/mongodb(\+srv)?:\/\/[^\s]+/gi, "mongodb://<redacted>").replace(/(key|token|secret)=[^&\s]+/gi, "$1=<redacted>").slice(0, 200);
 const timed = async (name, fn) => {
@@ -68,7 +68,7 @@ await timed("cohere", async () => {
 await timed("chroma", async () => {
   const { CloudClient } = await import("chromadb");
   const client = new CloudClient({ apiKey: env.chromaApiKey, tenant: env.chromaTenant, database: env.chromaDatabase });
-  const collection = await client.getCollection({ name: (await import("../../config/ragConfig.js")).ragCollectionName() });
+  const collection = await client.getCollection({ name: (await import("../../src/config/ragConfig.js")).ragCollectionName() });
   const count = await collection.count();
   let filenames = [];
   if (queryEmbedding) {
@@ -90,7 +90,7 @@ await timed("gemini", async () => {
 });
 
 await timed("copernicus", async () => {
-  const { resolveSatelliteConfig } = await import("../../services/satellite/config.js");
+  const { resolveSatelliteConfig } = await import("../../src/services/satellite/config.js");
   const config = resolveSatelliteConfig();
   const tokenRes = await fetch(config.tokenUrl, {
     method: "POST",

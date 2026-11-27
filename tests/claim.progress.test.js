@@ -15,13 +15,13 @@ vi.mock("chromadb", () => ({ CloudClient: class { getCollection(...a) { return m
 vi.mock("@langchain/cohere", () => ({ CohereEmbeddings: class { embedQuery(...a) { return mocks.embedQuery(...a); } } }));
 vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class { generate(...a) { return mocks.generate(...a); } } }));
 
-import LossClaim from "../models/LossClaim.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import VerificationJob from "../models/VerificationJob.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import { ensureDefaultExecutors, setExecutor } from "../services/verificationJobs.service.js";
-import { buildFarmerProgress } from "../services/claimProgress.js";
-import { resolvePolicy } from "../config/verificationPolicy.js";
+import LossClaim from "../src/models/LossClaim.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import { ensureDefaultExecutors, setExecutor } from "../src/services/verificationJobs.service.js";
+import { buildFarmerProgress } from "../src/services/claimProgress.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
 import { api, authHeader, startTestDatabase, stopTestDatabase } from "./helpers.js";
 import {
   OBSERVATIONS,

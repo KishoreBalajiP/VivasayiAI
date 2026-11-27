@@ -6,7 +6,7 @@ import { isolateSharedInfrastructure, redact, stats, gitInfo } from "./lib/liveC
 import { writeJsonOnce, writeResultOnce, ResultExistsError } from "./lib/writeOnce.js";
 import { QUERIES, fileOf, kind, labelHits, labelHitsRowTextOnly, summarizer, summarizeRows } from "./lib/ragEvalSpec.js";
 import { specSha256, verifyRagSpec } from "./verifyRagSpec.js";
-import { ragCollectionName } from "../../config/ragConfig.js";
+import { ragCollectionName } from "../../src/config/ragConfig.js";
 
 // Live RAG retrieval evaluation. READ-ONLY on every backend:
 //   --backend=chroma-cloud (default): one Cohere query embedding per query (unless --query-vectors is
@@ -72,7 +72,7 @@ if (backend === "json" && !queryVectorsArg) fail("--backend=json needs --query-v
 const condition = arg("condition") || tag || "production";
 const retrievalMode = arg("retrieval") || "dense"; // dense = the baseline's plain top-k; evidence = rag/retrieve.js
 if (!["dense", "evidence"].includes(retrievalMode)) fail(`--retrieval must be dense or evidence, got "${retrievalMode}"`);
-const { retrieveEvidence, RETRIEVAL_CONFIG } = await import("../../rag/retrieve.js");
+const { retrieveEvidence, RETRIEVAL_CONFIG } = await import("../../src/rag/retrieve.js");
 
 const outDir = arg("out-dir") ? resolve(arg("out-dir")) : tag ? join(root, "docs", "research", "evaluation", "live", "rag") : join(root, "docs", "research", "evaluation", "live");
 const stem = tag ? `rag_retrieval_${date}_${tag}` : `rag_retrieval_${date}`;
@@ -89,7 +89,7 @@ try {
 }
 if (!specCheck.ok) fail(`The RAG evaluation rule does not match its pin (run node scripts/live/verifyRagSpec.js): ${specCheck.errors.join("; ")}`);
 
-const { env } = await import("../../config/env.js");
+const { env } = await import("../../src/config/env.js");
 const AIConfig = (await import("../../src/ai/AIConfig.js")).default;
 
 // Cached query vectors: checked against the frozen QUERIES so a stale cache can never be used.
@@ -113,7 +113,7 @@ let collection;
 let collectionName = null;
 let indexInfo = null;
 if (backend === "json") {
-  const { loadLocalIndex } = await import("../../rag/localIndex.js");
+  const { loadLocalIndex } = await import("../../src/rag/localIndex.js");
   const index = loadLocalIndex(resolve(indexArg));
   collection = index;
   indexInfo = {

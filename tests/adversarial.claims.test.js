@@ -8,24 +8,24 @@ const mocks = vi.hoisted(() => {
   process.env.IMAGE_AI_MODE = "live";
   return { analyze: vi.fn(), generate: vi.fn() };
 });
-vi.mock("../services/claimVision.service.js", () => ({ analyzeClaimImage: (...a) => mocks.analyze(...a) }));
-vi.mock("../services/chat.service.js", () => ({
+vi.mock("../src/services/claimVision.service.js", () => ({ analyzeClaimImage: (...a) => mocks.analyze(...a) }));
+vi.mock("../src/services/chat.service.js", () => ({
   model: { generate: (...a) => mocks.generate(...a) },
   performRAG: vi.fn().mockResolvedValue({ context: null, sourceCount: 0, sources: [] }),
   generateResponse: vi.fn(),
 }));
 
-import AdminAction from "../models/AdminAction.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import ClaimEvidence from "../models/ClaimEvidence.js";
-import ImageRecord from "../models/ImageRecord.js";
-import LossClaim from "../models/LossClaim.js";
-import User from "../models/User.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import { putObject } from "../services/s3.service.js";
-import claimAssessmentService from "../services/claimAssessment.service.js";
-import { examineOwnershipDocument } from "../services/landDocumentExamination.service.js";
+import AdminAction from "../src/models/AdminAction.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import ClaimEvidence from "../src/models/ClaimEvidence.js";
+import ImageRecord from "../src/models/ImageRecord.js";
+import LossClaim from "../src/models/LossClaim.js";
+import User from "../src/models/User.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import { putObject } from "../src/services/s3.service.js";
+import claimAssessmentService from "../src/services/claimAssessment.service.js";
+import { examineOwnershipDocument } from "../src/services/landDocumentExamination.service.js";
 import { api, adminHeader, authHeader, clearTestDatabase, seedProfile, squareGeometry, startTestDatabase, stopTestDatabase } from "./helpers.js";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");

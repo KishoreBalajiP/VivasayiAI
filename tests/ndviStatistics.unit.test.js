@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   INVALID_SCL_CLASSES, LEGACY_METHOD, NDVI_EVALSCRIPT, NDVI_METHOD,
   buildNdviStatisticalRequest, interpretNdviChange, metresToDegrees, parseNdviStatisticalResponse,
-} from "../services/satellite/ndviStatistics.js";
+} from "../src/services/satellite/ndviStatistics.js";
 
 const GEOMETRY = { type: "Polygon", coordinates: [[[79.1, 10.7], [79.101, 10.7], [79.101, 10.701], [79.1, 10.701], [79.1, 10.7]]] };
 const TH = { minValidPixelFraction: 0.6, ndviDropSupport: 0.15 };

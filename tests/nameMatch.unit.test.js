@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareNames, compareToHolders, nameTokens, placesMatch, skeleton } from "../utils/nameMatch.js";
+import { compareNames, compareToHolders, nameTokens, placesMatch, skeleton } from "../src/utils/nameMatch.js";
 
 describe("name matching", () => {
   it("NM-1: the same Latin name in different case, spacing and punctuation matches", () => {

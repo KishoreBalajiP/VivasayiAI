@@ -8,9 +8,9 @@ Satellite imagery never blocks, delays or changes a claim decision, under any po
 
 | Guarantee | Where it is enforced |
 |---|---|
-| The engine never waits for the satellite job | `NON_BLOCKING_STEPS = ["satellite"]`, `services/verificationJobs.service.js:70`; applies to all three policies |
+| The engine never waits for the satellite job | `NON_BLOCKING_STEPS = ["satellite"]`, `src/services/verificationJobs.service.js:70`; applies to all three policies |
 | A satellite result never re-triggers the engine | `DECISION_INPUT_STEPS` excludes satellite (line 91) |
-| No policy requires the satellite component | `allOptional` in `config/verificationPolicy.js`; `v2-components` does not list satellite as required |
+| No policy requires the satellite component | `allOptional` in `src/config/verificationPolicy.js`; `v2-components` does not list satellite as required |
 | A dead satellite job opens no review case | `SUPPORTING_STEPS`, line 72 |
 | No decision changed by satellite or weather | Synthetic fusion benchmark: 0 of 1,536 comparisons under `v1.1-safe-ai` (`docs/research/evaluation/results/fusion_v1.1_2026-10-16.json`), PV-5 |
 
@@ -36,7 +36,7 @@ NDVI change is not proof of cause. A drop can come from harvest, flooding, ploug
 |---|---|---|
 | Processing switch | `SATELLITE_PROCESSING_ENABLED=false` | **Discovery runs (anonymous), processing does not.** A claim with imagery found shows `unavailable / analysis_not_enabled`, never `passed`. Processing needs this flag **and** `CDSE_CLIENT_ID` / `CDSE_CLIENT_SECRET` |
 | Adapter switch | `SATELLITE_ENABLED=true` | `false` switches discovery off too (`unavailable / not_enabled`) |
-| Scene cap | `SATELLITE_MAX_SCENES=10` | One catalogue search per window, at most 10 scenes each (`services/satellite/provider.js:155`). Scenes beyond the cap are never considered |
+| Scene cap | `SATELLITE_MAX_SCENES=10` | One catalogue search per window, at most 10 scenes each (`src/services/satellite/provider.js:155`). Scenes beyond the cap are never considered |
 | Discovery cloud limit | `SATELLITE_CLOUD_MAX=0.3` | Tile-level cloud for discovery quality |
 | Processing scene cloud limit | `SATELLITE_PROCESSING_SCENE_CLOUD_MAX=0.9` | Tile-level cloud when selecting scenes for parcel statistics; per-pixel SCL masking decides the parcel itself |
 | Valid pixels | `minValidPixelFraction: 0.6` (policy) | Mostly masked pixels give `inconclusive` |
@@ -45,7 +45,7 @@ NDVI change is not proof of cause. A drop can come from harvest, flooding, ploug
 
 ## 4. Timing
 
-`services/satelliteVerification.service.js` (`buildClaimWindows`, `runSatelliteVerificationForClaim`):
+`src/services/satelliteVerification.service.js` (`buildClaimWindows`, `runSatelliteVerificationForClaim`):
 
 - **Post-event window not open yet** (the event was today): nothing is recorded and the job asks to run again the day after the window opens. The farmer sees `pending / waiting_for_post_event_imagery`, with `nextCheckAt` only when a job is really scheduled.
 - **Post-event window open but not complete:** the result so far is recorded and the job is rescheduled to event + 21 days, when the window is complete. A claim submitted soon after the event therefore gets its final satellite result about three weeks later, long after the decision.

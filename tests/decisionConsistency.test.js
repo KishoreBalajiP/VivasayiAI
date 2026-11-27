@@ -21,17 +21,17 @@ vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class { gene
 
 import fs from "node:fs";
 import path from "node:path";
-import LossClaim from "../models/LossClaim.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import VerificationJob from "../models/VerificationJob.js";
-import { ensureDefaultExecutors, setExecutor } from "../services/verificationJobs.service.js";
-import { drainDueJobs } from "../services/verificationWorker.service.js";
-import { recordEvidenceRun } from "../services/verificationEvidence.service.js";
-import { evaluateClaimVerification } from "../services/claimVerificationEngine.service.js";
-import { resolveComponents } from "../services/verificationComponents.js";
-import { resolvePolicy } from "../config/verificationPolicy.js";
+import LossClaim from "../src/models/LossClaim.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import { ensureDefaultExecutors, setExecutor } from "../src/services/verificationJobs.service.js";
+import { drainDueJobs } from "../src/services/verificationWorker.service.js";
+import { recordEvidenceRun } from "../src/services/verificationEvidence.service.js";
+import { evaluateClaimVerification } from "../src/services/claimVerificationEngine.service.js";
+import { resolveComponents } from "../src/services/verificationComponents.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
 import { decide, NOW as FUSION_NOW } from "../scripts/eval/fusion.eval.js";
 import { adminHeader, api, authHeader, squareGeometry, startTestDatabase, stopTestDatabase } from "./helpers.js";
 import { OBSERVATIONS, attachDocument, createClaim, fakeSupportingExecutors, modelAnswer, resetDatabase, seedFarmer, submitClaim, uploadPhoto } from "./fixtures/claimFlow.js";

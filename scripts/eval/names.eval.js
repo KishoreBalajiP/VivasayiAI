@@ -1,4 +1,4 @@
-import { compareNames } from "../../utils/nameMatch.js";
+import { compareNames } from "../../src/utils/nameMatch.js";
 import { confusionMatrix, rate } from "./lib/metrics.js";
 
 // Name-matching evaluation for the land-document comparison step.

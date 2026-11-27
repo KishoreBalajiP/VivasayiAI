@@ -13,12 +13,12 @@ import {
   buildPrompt,
   buildFallbackPrompt,
   promptConfig,
-} from "../src/ai/PromptBuilder.js";
-import { selectTemplate } from "../src/ai/PromptTemplates.js";
-import { cleanupResponse } from "../src/ai/ResponseCleanup.js";
-import AIConfig from "../src/ai/AIConfig.js";
+} from "../ai/PromptBuilder.js";
+import { selectTemplate } from "../ai/PromptTemplates.js";
+import { cleanupResponse } from "../ai/ResponseCleanup.js";
+import AIConfig from "../ai/AIConfig.js";
 import { assembleContext, renderContextBlock } from "./context.service.js";
-import { INTENTS } from "../src/ai/Intent.js";
+import { INTENTS } from "../ai/Intent.js";
 import { retrieveEvidence } from "../rag/retrieve.js";
 
 validateEnv(CHAT_REQUIRED);

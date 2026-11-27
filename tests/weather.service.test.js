@@ -3,9 +3,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 const { mockGet } = vi.hoisted(() => ({ mockGet: vi.fn() }));
 vi.mock("axios", () => ({ default: { create: () => ({ get: (...args) => mockGet(...args), post: vi.fn() }), get: vi.fn(), post: vi.fn() } }));
 
-import District from "../models/District.js";
-import WeatherCache from "../models/WeatherCache.js";
-import { getWeather } from "../services/weather.service.js";
+import District from "../src/models/District.js";
+import WeatherCache from "../src/models/WeatherCache.js";
+import { getWeather } from "../src/services/weather.service.js";
 import { startTestDatabase, stopTestDatabase } from "./helpers.js";
 
 // Weather for chat context. Regressions: district coordinates were looked up by free-text global

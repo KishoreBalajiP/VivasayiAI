@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import LossClaim from "../models/LossClaim.js";
+import LossClaim from "../src/models/LossClaim.js";
 import { api, authHeader, clearTestDatabase, seedProfile, squareGeometry, startTestDatabase, stopTestDatabase } from "./helpers.js";
 
 let seq = 0;

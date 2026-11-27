@@ -339,9 +339,9 @@ export const RESPONSE_EXAMPLE = "retrying_event_today";
 
 const modules = async () => {
   const [{ buildFarmerProgress, progressContractDocument }, { resolvePolicy }, { buildClaimWindows }] = await Promise.all([
-    import("../../services/claimProgress.js"),
-    import("../../config/verificationPolicy.js"),
-    import("../../services/satelliteVerification.service.js"),
+    import("../../src/services/claimProgress.js"),
+    import("../../src/config/verificationPolicy.js"),
+    import("../../src/services/satelliteVerification.service.js"),
   ]);
   return { buildFarmerProgress, progressContractDocument, resolvePolicy, buildClaimWindows };
 };

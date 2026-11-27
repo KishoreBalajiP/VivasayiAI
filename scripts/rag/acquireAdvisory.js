@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeJsonOnce } from "../live/lib/writeOnce.js";
-import { ADVISORY_SEEDS, extractLinks, isCrawlableLink } from "../../rag/advisorySources.js";
+import { ADVISORY_SEEDS, extractLinks, isCrawlableLink } from "../../src/rag/advisorySources.js";
 
 // Downloads the public agronomic advisory pages named by rag/advisorySources.js, breadth first within
 // each seed's scope, one request per second. Raw bytes go to the gitignored

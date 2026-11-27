@@ -449,7 +449,7 @@ verification, does not grant any new decision power, and never alters the determ
   filtered to `idempotencyKey: { $type: "string" }` (rows without a key store `null` and must not collide).
 - **Operative vs non-operative:** `GEOMETRY`, `AI_IMAGE`, `WEATHER` are **operative** (already feed the engine);
   `OWNERSHIP` and `SATELLITE` are **representable but non-operative** — persisted for future phases, ignored by all
-  current decisions. Vocabulary and validation live in the pure module `utils/verificationEvidence.js`
+  current decisions. Vocabulary and validation live in the pure module `src/utils/verificationEvidence.js`
   (`EVIDENCE_SOURCES`, `EVIDENCE_STATUSES`, `buildVerificationEvidence`, `projectExistingEvidence`,
   `EVIDENCE_FOUNDATION_VERSION = "1"`).
 - **Security:** writes are owner-scoped (`findOwned`, IDOR → 404), validated at the boundary, sanitized
@@ -481,7 +481,7 @@ claim outcome.
     the same document a no-op.
   - `result` (after review) = `{ verificationMethod, authoritative, reviewedByRole, reviewedAt, reason }`.
   - `provider` = `"admin-manual-review"` after review (labels WHO produced the outcome, not authority).
-- **Vocabulary + rules** live in the pure `utils/ownershipEvidence.js` (document categories; review statuses
+- **Vocabulary + rules** live in the pure `src/utils/ownershipEvidence.js` (document categories; review statuses
   `AVAILABLE | VERIFIED | INSUFFICIENT | INCONSISTENT | UNAVAILABLE`; the review-outcome rule). `VERIFIED`
   requires an authoritative method — none is configured in Phase 12, so it is deliberately **unreachable**.
 - **Audit (append-only):** attach appends `ClaimAudit` (`ownership_evidence_submitted`, actor `farmer`); review
@@ -525,7 +525,7 @@ claim outcome.
 }
 ```
 
-**Indexes** (`models/VerificationJob.js:103-114`):
+**Indexes** (`src/models/VerificationJob.js:103-114`):
 - `{ status: 1, runAt: 1 }`, for claiming due jobs.
 - `{ activeKey: 1 }` unique, partial on string keys: at most one active job per claim and step.
 - `{ claimId: 1, step: 1, planKey: 1 }` unique, partial on string `planKey` (ADR-022): each planned step runs once per plan. The 2026-10-16 dry run against production found no row with a `planKey`, so the index can be built safely (MIGRATION_DRY_RUN_2026-10-16.md).
@@ -539,7 +539,7 @@ Uncommitted working tree, not deployed. No field was removed or renamed, no clai
 | `lossclaims` | `firstSubmittedAt: Date` (default null) | Time of the first submission. `submittedAt` is overwritten by every resubmission; policy `v1.1-safe-ai` measures the claim window from this field. Older claims fall back to the earliest `submitted` audit row (the migration backfills it) |
 | `lossclaims` | `submissionRound: Number` (default 0) | 1 after the first submit, +1 per resubmit; scopes each round's verification plan (`planKey r<round>`) |
 | `claimassessment` | `slotLeaseUntil: Date` (default null) | While the photo check is `processing`, the run holding the slot keeps this in the future; a crashed run lets it lapse and the next run resumes from the checkpointed images |
-| `claimassessment` | `error.kind`, `error.code`; `verification.error.kind`, `verification.error.code` | Provider error classification (`utils/providerErrors.js`) when a provider failure stopped the run |
+| `claimassessment` | `error.kind`, `error.code`; `verification.error.kind`, `verification.error.code` | Provider error classification (`src/utils/providerErrors.js`) when a provider failure stopped the run |
 | `adminactions` | `action: "jobs_requeued"` (new enum value) | An admin re-queued a claim's dead verification jobs (`POST /admin/claims/:claimId/jobs/requeue`), with a `ClaimAudit` row `verification_jobs_requeued` |
 
 A held claim is not a field or a state: the claim stays `submitted`, its assessment has no decision, and `claimassessment.verification.status` is `"held"` (see [CLAIM_FLOW.md §2](CLAIM_FLOW.md#2-claim-states-frozen-and-the-held-overlay)).
@@ -581,7 +581,7 @@ A held claim is not a field or a state: the claim stays `submitted`, its assessm
 ```
 
 - **Indexes:** `districtName` (unique).
-- **Status:** schema + CRUD exist, unused (legacy). Superseded by the `districts` reference collection shipped under **E2-S2**: server-side source of truth in `config/districts.js` (37 TN districts mirrored from the frontend `tamilnaduDistricts.ts`), seeded via `node scripts/seedDistricts.js` (deploy step), and read by the Context Engine for soil/region (`services/context.service.js`). Per-district soil/crop detail is **not fabricated**; the schema reserves those fields and D-19 backfills them from the TNAU soil table + published crop lists. The Context Engine degrades to `unknown` when a district is not in reference data.
+- **Status:** schema + CRUD exist, unused (legacy). Superseded by the `districts` reference collection shipped under **E2-S2**: server-side source of truth in `src/config/districts.js` (37 TN districts mirrored from the frontend `tamilnaduDistricts.ts`), seeded via `node scripts/seedDistricts.js` (deploy step), and read by the Context Engine for soil/region (`src/services/context.service.js`). Per-district soil/crop detail is **not fabricated**; the schema reserves those fields and D-19 backfills them from the TNAU soil table + published crop lists. The Context Engine degrades to `unknown` when a district is not in reference data.
 
 ---
 

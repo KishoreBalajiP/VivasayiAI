@@ -7,13 +7,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 // guard is installed for the whole file: any attempt to reach Open-Meteo or Copernicus would throw and
 // be recorded.
 
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import LossClaim from "../models/LossClaim.js";
-import { fetchEventRainfall, MOCK_WEATHER_OUTCOMES } from "../services/weatherArchive.service.js";
-import { getWeather } from "../services/weather.service.js";
-import { runSatelliteVerificationForClaim } from "../services/satelliteVerification.service.js";
-import { MOCK_SATELLITE_OUTCOMES, MOCK_SATELLITE_PROVIDER_LABEL } from "../services/satellite/mockProvider.js";
-import { satelliteMode, weatherMode } from "../config/env.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import LossClaim from "../src/models/LossClaim.js";
+import { fetchEventRainfall, MOCK_WEATHER_OUTCOMES } from "../src/services/weatherArchive.service.js";
+import { getWeather } from "../src/services/weather.service.js";
+import { runSatelliteVerificationForClaim } from "../src/services/satelliteVerification.service.js";
+import { MOCK_SATELLITE_OUTCOMES, MOCK_SATELLITE_PROVIDER_LABEL } from "../src/services/satellite/mockProvider.js";
+import { satelliteMode, weatherMode } from "../src/config/env.js";
 import { installNetworkGuard, uninstallNetworkGuard, networkViolations } from "../scripts/e2e/lib/networkGuard.js";
 import { api, authHeader, squareGeometry, startTestDatabase, stopTestDatabase } from "./helpers.js";
 import { createClaim, daysAgo, resetDatabase, seedFarmer, submitClaim, uploadPhoto } from "./fixtures/claimFlow.js";

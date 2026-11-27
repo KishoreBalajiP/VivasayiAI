@@ -24,13 +24,13 @@ import {
   runSatelliteAnalysis,
   createSatelliteProvider,
   normalizeDiscoveryScene,
-} from "../services/satellite/index.js";
-import satelliteAdapter from "../services/satellite/satelliteAdapter.js";
-import * as satelliteIndex from "../services/satellite/index.js";
-import { EVIDENCE_STATUSES } from "../utils/verificationEvidence.js";
-import { CLAIM_STATES } from "../models/LossClaim.js";
-import TEST_PARCEL from "../poc/satellite/testPolygon.js";
-import pocSatellite from "../poc/satellite/satellitePoc.js";
+} from "../src/services/satellite/index.js";
+import satelliteAdapter from "../src/services/satellite/satelliteAdapter.js";
+import * as satelliteIndex from "../src/services/satellite/index.js";
+import { EVIDENCE_STATUSES } from "../src/utils/verificationEvidence.js";
+import { CLAIM_STATES } from "../src/models/LossClaim.js";
+import TEST_PARCEL from "../src/poc/satellite/testPolygon.js";
+import pocSatellite from "../src/poc/satellite/satellitePoc.js";
 
 // --- fixtures -------------------------------------------------------------------------------
 

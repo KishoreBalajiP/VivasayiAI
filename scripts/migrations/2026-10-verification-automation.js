@@ -1,12 +1,12 @@
 import mongoose from "mongoose";
 import { isLocalMongoUri } from "../worker.js";
-import LossClaim from "../../models/LossClaim.js";
-import ClaimAudit from "../../models/ClaimAudit.js";
-import ClaimAssessment from "../../models/ClaimAssessment.js";
-import VerificationEvidence from "../../models/VerificationEvidence.js";
-import VerificationJob from "../../models/VerificationJob.js";
-import { cancelJobsForClaim } from "../../services/verificationJobs.service.js";
-import { releaseStuckProcessingClaims, STUCK_PROCESSING_AFTER_MS } from "../../services/verificationWorker.service.js";
+import LossClaim from "../../src/models/LossClaim.js";
+import ClaimAudit from "../../src/models/ClaimAudit.js";
+import ClaimAssessment from "../../src/models/ClaimAssessment.js";
+import VerificationEvidence from "../../src/models/VerificationEvidence.js";
+import VerificationJob from "../../src/models/VerificationJob.js";
+import { cancelJobsForClaim } from "../../src/services/verificationJobs.service.js";
+import { releaseStuckProcessingClaims, STUCK_PROCESSING_AFTER_MS } from "../../src/services/verificationWorker.service.js";
 
 // ADR-022 data migration for automated verification. DRY-RUN BY DEFAULT: without --apply it only
 // reads and reports. Every change is additive and idempotent: a second --apply reports no changes.
@@ -206,7 +206,7 @@ if (isMain) {
   let exitCode = 0;
   try {
     const apply = process.argv.includes("--apply");
-    const { env, validateEnv } = await import("../../config/env.js");
+    const { env, validateEnv } = await import("../../src/config/env.js");
     validateEnv(["MONGO_URI"]);
     assertApplyAllowed({ apply, mongoUri: env.mongoUri });
     // A dry run must not write anything, including the indexes Mongoose would otherwise build.

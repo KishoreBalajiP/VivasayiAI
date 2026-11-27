@@ -1,5 +1,5 @@
-import { resolvePolicy } from "../../config/verificationPolicy.js";
-import { interpretNdviChange, parseNdviStatisticalResponse } from "../../services/satellite/ndviStatistics.js";
+import { resolvePolicy } from "../../src/config/verificationPolicy.js";
+import { interpretNdviChange, parseNdviStatisticalResponse } from "../../src/services/satellite/ndviStatistics.js";
 import { between, rate, rng } from "./lib/metrics.js";
 
 // SIMULATION of the NDVI change interpretation. NO real satellite imagery is used.

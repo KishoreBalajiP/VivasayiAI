@@ -4,7 +4,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { env, validateEnv } from "../config/env.js";
 import { districtReference } from "../config/districts.js";
-import AIConfig from "../src/ai/AIConfig.js";
+import AIConfig from "../ai/AIConfig.js";
 import { shouldIngestKey, sha256Hex, tablePreamble, parseCsv, preambleDistrictMentions, CHUNKERS, DEFAULT_MAX_CHARS } from "./ingestHelpers.js";
 import { assertTag, chunkFile, embedChunks, gitState, loadObjectText, parseMaxRows, EMBEDDING_INPUT_TYPE, LOCAL_INDEX_ROOT, LOCAL_REQUIRED } from "./ingest.js";
 import { writeLocalIndex } from "./localIndex.js";
@@ -33,7 +33,7 @@ import { writeLocalIndex } from "./localIndex.js";
 //        --source-dir=<dir> (dry run only: chunk local files instead of reading S3)
 // A real build also copies manifest.json to docs/research/evaluation/live/rag/manifests/<tag>.manifest.json.
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const BASELINE_RESULT_PATH = join(root, "docs", "research", "evaluation", "live", "rag_retrieval_2026-10-16.json");
 export const DEFAULT_MAX_CHUNKS = 5000;
 // Byte-identical copies of index manifests are kept with the results (the indexes themselves are
@@ -177,7 +177,7 @@ export const buildLocalIndex = async (options, deps = {}) => {
     ? localSource(options.sourceDir, options.corpus)
     : s3Source(options, deps.s3 || new S3Client({ region: env.awsRegion || "us-east-1", credentials: { accessKeyId: env.awsAccessKeyId, secretAccessKey: env.awsSecretAccessKey } }), bucket);
 
-  const { T } = await import("../scripts/live/lib/ragEvalSpec.js");
+  const { T } = await import("../../scripts/live/lib/ragEvalSpec.js");
   const districtNames = [...districtReference.map((d) => d.name), ...Object.values(T).flat()];
   const files = [];
   const chunks = [];
@@ -256,7 +256,7 @@ if (isMain) {
     if (!options.sourceDir) validateEnv(options.dryRun ? LOCAL_REQUIRED.filter((key) => key !== "COHERE_API_KEY") : LOCAL_REQUIRED);
     const { summary, written } = await buildLocalIndex(options);
     if (written) {
-      const { writeResultOnce } = await import("../scripts/live/lib/writeOnce.js");
+      const { writeResultOnce } = await import("../../scripts/live/lib/writeOnce.js");
       written.manifestCopy = relative(root, writeResultOnce(join(MANIFEST_COPY_DIR, `${options.tag}.manifest.json`), readFileSync(join(written.dir, "manifest.json"))));
     }
     const brief = { ...summary, files: summary.files.map(({ key, rows, chunks, maxChunkChars, oversizeRows, longChunks, truncated }) => ({ key, rows, chunks, maxChunkChars, oversizeRows, longChunks, truncated })) };

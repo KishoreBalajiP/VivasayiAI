@@ -32,7 +32,7 @@ installNetworkGuard({
   },
 });
 
-const { model } = await import("../../services/chat.service.js");
+const { model } = await import("../../src/services/chat.service.js");
 const { createFakeGemini, installFakeGemini, loadPromptConstants } = await import("./lib/fakeGemini.js");
 const fake = createFakeGemini({ prompts: await loadPromptConstants() });
 installFakeGemini(model, fake);

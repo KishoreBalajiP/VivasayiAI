@@ -5,7 +5,7 @@ import {
   ringIsClosed,
   ringSelfIntersects,
   validateParcelGeometry,
-} from "../services/parcelGeometry.service.js";
+} from "../src/services/parcelGeometry.service.js";
 
 // Local fixture: importing tests/helpers.js would import the full Express app, which parcel
 // geometry unit tests do not need.

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import FarmProfile from "../models/FarmProfile.js";
-import { calculateParcelAreaAcres } from "../services/parcelGeometry.service.js";
+import FarmProfile from "../src/models/FarmProfile.js";
+import { calculateParcelAreaAcres } from "../src/services/parcelGeometry.service.js";
 import {
   api,
   authHeader,

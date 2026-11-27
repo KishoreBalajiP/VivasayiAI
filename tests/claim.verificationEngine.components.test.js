@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { resolvePolicy } from "../config/verificationPolicy.js";
-import { evaluateClaimVerification, applyComponentGate } from "../services/claimVerificationEngine.service.js";
-import { resolveComponents } from "../services/verificationComponents.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
+import { evaluateClaimVerification, applyComponentGate } from "../src/services/claimVerificationEngine.service.js";
+import { resolveComponents } from "../src/services/verificationComponents.js";
 
 // ADR-020 gate. The frozen rules stay authoritative; the gate can only make an approval more
 // cautious and can never produce a rejection.

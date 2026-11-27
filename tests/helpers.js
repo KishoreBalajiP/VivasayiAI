@@ -3,8 +3,8 @@ import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import request from "supertest";
 import app from "../app.js";
-import { signAccessToken } from "../utils/token.js";
-import FarmProfile from "../models/FarmProfile.js";
+import { signAccessToken } from "../src/utils/token.js";
+import FarmProfile from "../src/models/FarmProfile.js";
 
 // One HTTP server per test process, on a port we choose.
 //

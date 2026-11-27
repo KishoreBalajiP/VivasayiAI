@@ -5,8 +5,8 @@ import {
   canTransition,
   claimStates,
   TERMINAL_STATES,
-} from "../services/claimState.service.js";
-import ApiError from "../utils/ApiError.js";
+} from "../src/services/claimState.service.js";
+import ApiError from "../src/utils/ApiError.js";
 
 // F-49 (ADR-019): the centralized claim state machine must be importable/testable in isolation,
 // expose all 10 states + allowed transitions, and reject invalid transitions deterministically.

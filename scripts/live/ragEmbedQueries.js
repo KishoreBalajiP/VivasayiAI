@@ -18,7 +18,7 @@ isolateSharedInfrastructure();
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 
-const { env } = await import("../../config/env.js");
+const { env } = await import("../../src/config/env.js");
 const AIConfig = (await import("../../src/ai/AIConfig.js")).default;
 const outArg = process.argv.find((a) => a.startsWith("--out="));
 const outPath = outArg ? resolve(outArg.slice(6)) : join(root, "docs", "research", "evaluation", "live", "rag", `query_vectors_${AIConfig.embeddingModel}.json`);

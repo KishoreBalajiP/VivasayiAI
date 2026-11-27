@@ -1,17 +1,17 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockRun } = vi.hoisted(() => ({ mockRun: vi.fn() }));
-vi.mock("../services/satellite/satelliteAdapter.js", async (importOriginal) => ({
+vi.mock("../src/services/satellite/satelliteAdapter.js", async (importOriginal) => ({
   ...(await importOriginal()),
   runSatelliteAnalysis: (...args) => mockRun(...args),
 }));
 
-import LossClaim from "../models/LossClaim.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import VerificationJob from "../models/VerificationJob.js";
-import { resolvePolicy } from "../config/verificationPolicy.js";
-import { buildClaimWindows, runSatelliteVerificationForClaim } from "../services/satelliteVerification.service.js";
-import { claimNext, enqueue, runJob } from "../services/verificationJobs.service.js";
+import LossClaim from "../src/models/LossClaim.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
+import { buildClaimWindows, runSatelliteVerificationForClaim } from "../src/services/satelliteVerification.service.js";
+import { claimNext, enqueue, runJob } from "../src/services/verificationJobs.service.js";
 import { api, authHeader, clearTestDatabase, seedProfile, squareGeometry, startTestDatabase, stopTestDatabase } from "./helpers.js";
 
 // Satellite evidence for a claim: pre/post windows from the policy, the claim polygon as the area of

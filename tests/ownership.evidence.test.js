@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import FarmProfile from "../models/FarmProfile.js";
-import LossClaim from "../models/LossClaim.js";
-import ImageRecord from "../models/ImageRecord.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import AdminAction from "../models/AdminAction.js";
-import { putObject } from "../services/s3.service.js";
-import { OPERATIVE_EVIDENCE_SOURCES } from "../utils/verificationEvidence.js";
+import FarmProfile from "../src/models/FarmProfile.js";
+import LossClaim from "../src/models/LossClaim.js";
+import ImageRecord from "../src/models/ImageRecord.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import AdminAction from "../src/models/AdminAction.js";
+import { putObject } from "../src/services/s3.service.js";
+import { OPERATIVE_EVIDENCE_SOURCES } from "../src/utils/verificationEvidence.js";
 import {
   api,
   adminHeader,

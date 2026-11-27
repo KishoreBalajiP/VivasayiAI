@@ -8,13 +8,13 @@ Main files:
 
 | File | Contents |
 |---|---|
-| `models/VerificationJob.js` | Job schema, `JOB_STEPS`, `JOB_STATUSES`, indexes |
-| `services/verificationJobs.service.js` | Constants, enqueue and plans, claiming, leases, `runJob`, dead-job review cases, `requeueDeadJobs`, `drain` |
-| `services/verificationSteps.js` | The executor behind each step |
-| `services/verificationWorker.service.js` | Sweeps, `drainDueJobs`, `runWorkerLoop`, Lambda `handleScheduledWorker` |
-| `services/claimVerificationPipeline.service.js` | Plan scheduling at submit and resubmit, late-evidence plans |
-| `services/verificationDiagnostics.service.js` | Admin diagnostics and the admin re-queue |
-| `utils/providerErrors.js` | Error taxonomy |
+| `src/models/VerificationJob.js` | Job schema, `JOB_STEPS`, `JOB_STATUSES`, indexes |
+| `src/services/verificationJobs.service.js` | Constants, enqueue and plans, claiming, leases, `runJob`, dead-job review cases, `requeueDeadJobs`, `drain` |
+| `src/services/verificationSteps.js` | The executor behind each step |
+| `src/services/verificationWorker.service.js` | Sweeps, `drainDueJobs`, `runWorkerLoop`, Lambda `handleScheduledWorker` |
+| `src/services/claimVerificationPipeline.service.js` | Plan scheduling at submit and resubmit, late-evidence plans |
+| `src/services/verificationDiagnostics.service.js` | Admin diagnostics and the admin re-queue |
+| `src/utils/providerErrors.js` | Error taxonomy |
 | `scripts/worker.js` | `npm run worker` |
 
 ## 1. Steps
@@ -28,7 +28,7 @@ Main files:
 | `weather` | the claim has geometry | Open-Meteo rainfall around the event; supporting only | 4 s | 5 | none |
 | `engine` | always, last | `verifyClaim`: the deterministic rules, the policy gate, the decision or a hold | 4 s | 5 | `GEOMETRY` |
 
-Sources: `DEFAULT_MAX_ATTEMPTS` (`services/verificationJobs.service.js:56`), `MIN_BUDGET_MS` (line 107), `STEP_REVIEW_SOURCE` (line 76), `SUPPORTING_STEPS` (line 72), `ensurePlan` (line 284). The maximum is stored on each job when it is created, so a later configuration change never rewrites a queued job.
+Sources: `DEFAULT_MAX_ATTEMPTS` (`src/services/verificationJobs.service.js:56`), `MIN_BUDGET_MS` (line 107), `STEP_REVIEW_SOURCE` (line 76), `SUPPORTING_STEPS` (line 72), `ensurePlan` (line 284). The maximum is stored on each job when it is created, so a later configuration change never rewrites a queued job.
 
 ## 2. Dependencies and what the engine waits for
 
@@ -109,14 +109,14 @@ The engine may report "in progress" (another run holds the claim, or the photo c
 
 All `VERIFICATION_*` settings are read on every call (`queueSettings`, line 157); an unusable value is ignored with one `verification.invalid_setting_ignored` warning. With the defaults, a photo check that fails seven times spends about 5 h 21 min (±20 %) before it dies.
 
-Step-specific behaviour (`services/verificationSteps.js`):
+Step-specific behaviour (`src/services/verificationSteps.js`):
 - **`ai_assessment`:** out of time between images it saves its checkpoint and asks to run again 1 s later; another runner holding the assessment slot means "look again in 60 s". Neither uses an attempt. A retry after a failure reuses the images already assessed for the same evidence and prompt version. If the photo set changed while it ran it is assessed again (up to 30 reschedules).
 - **`land_documents`:** a document that failed for a retryable reason (quota, overload, timeout, network, storage, auth_config, malformed output) fails the step with that kind, so it is retried. A document that failed with an application defect is counted in `failed` and the step finishes.
 - **`official_land_record`:** a 409 "no examined document" is a finished step (`skipped: no_examined_document`), not a failure.
 - **`satellite`:** a provider refusal, timeout or error is recorded as `UNAVAILABLE` evidence and the step asks to run again 1 h later, without using an attempt, while `rescheduleCount` is below 3. That count is shared with the post-event-window reschedules. See [SATELLITE_LIMITATIONS.md](SATELLITE_LIMITATIONS.md).
 - **`engine`:** see §5.
 
-## 7. Error taxonomy (`utils/providerErrors.js`)
+## 7. Error taxonomy (`src/utils/providerErrors.js`)
 
 `classifyProviderError` gives every thrown value exactly one kind; first match wins.
 
@@ -155,13 +155,13 @@ A job that later recovers leaves its earlier review case open. Under `v1.1-safe-
 | Admin: `POST /admin/claims/:claimId/jobs/requeue` | any | none | 10 | `AdminAction` `jobs_requeued` + `ClaimAudit` `verification_jobs_requeued` |
 | CLI: `npm run worker -- --requeue-dead [--dry-run]` | any, or `--kind=` | none | 10 | `job.requeued`, actor `cli` |
 
-Admin re-queue rules (`services/verificationDiagnostics.service.js`): body `{ reason (10-2000 characters, required), steps? }`; **409** when the claim is not `submitted`; a repeat that finds nothing to re-queue writes no AdminAction and returns `idempotent: true`. CLI options: `--step=`, `--kind=`, `--claim=`, `--limit=` (default 50). The CLI refuses any database that is not on the local machine unless `WORKER_ALLOW_REMOTE_DB=true`.
+Admin re-queue rules (`src/services/verificationDiagnostics.service.js`): body `{ reason (10-2000 characters, required), steps? }`; **409** when the claim is not `submitted`; a repeat that finds nothing to re-queue writes no AdminAction and returns `idempotent: true`. CLI options: `--step=`, `--kind=`, `--claim=`, `--limit=` (default 50). The CLI refuses any database that is not on the local machine unless `WORKER_ALLOW_REMOTE_DB=true`.
 
 Under a persistent provider failure the automatic chain is bounded: one chain of 1 + 2 recovery rounds per photo-set version (pinned by SA-10, `tests/claim.verify.retryBound.test.js`).
 
 ## 10. Sweeps
 
-`drainDueJobs` (`services/verificationWorker.service.js:188`) runs due jobs first, then four sweeps. Each sweep is bounded and isolated: a failing sweep logs `verification.sweep_failed` and the others still run. The long-running loop runs sweeps at most every `WORKER_SWEEP_INTERVAL_MS` (60 s) and skips them while stopping. Polls and `POST /verify` never run sweeps.
+`drainDueJobs` (`src/services/verificationWorker.service.js:188`) runs due jobs first, then four sweeps. Each sweep is bounded and isolated: a failing sweep logs `verification.sweep_failed` and the others still run. The long-running loop runs sweeps at most every `WORKER_SWEEP_INTERVAL_MS` (60 s) and skips them while stopping. Polls and `POST /verify` never run sweeps.
 
 | Sweep | Finds | Does | Default timing |
 |---|---|---|---|

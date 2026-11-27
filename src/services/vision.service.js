@@ -4,7 +4,7 @@ import ApiError from "../utils/ApiError.js";
 import { env } from "../config/env.js";
 import { model } from "./chat.service.js";
 import { withAiTimeout, AiTimeoutError } from "../utils/aiTimeout.js";
-import { VISION_INSTRUCTIONS } from "../src/ai/ImageDiagnosisTemplates.js";
+import { VISION_INSTRUCTIONS } from "../ai/ImageDiagnosisTemplates.js";
 
 // E3 (D-24): vision analysis stage. Runs a single multimodal Gemini call against the
 // normalized image using the SAME model instance as text chat (AIConfig.model). Output is

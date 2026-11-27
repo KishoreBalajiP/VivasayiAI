@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import ApiError from "../utils/ApiError.js";
-import logger from "../utils/logger.js";
-import { errorHandler } from "../middlewares/error.js";
+import ApiError from "../src/utils/ApiError.js";
+import logger from "../src/utils/logger.js";
+import { errorHandler } from "../src/middlewares/error.js";
 import { api } from "./helpers.js";
 
 // Body-parser errors other than a JSON syntax error used to be reported as HTTP 500, and every

@@ -15,7 +15,7 @@ it yet (plan Part D, test PC-7, both open). Until it does, every case's `scenesB
 `null` and `scenesByWindowSource` is `derived_from_discovery_scenes_incomplete`.
 
 > **Status update (2026-10-16, later the same day).** The adapter now returns
-> `discovery.scenesByWindow` (`services/satellite/satelliteAdapter.js`, test PC-7 passes), so a future
+> `discovery.scenesByWindow` (`src/services/satellite/satelliteAdapter.js`, test PC-7 passes), so a future
 > run records each case's post-event scenes and their cloud cover, with `scenesByWindowSource:
 > "adapter"`. The adapter's version string is still `13.3.0`. It is part of the evidence fingerprint
 > and was not changed, so a run's adapter version does not show whether it recorded post-event scenes;
@@ -41,18 +41,18 @@ it yet (plan Part D, test PC-7, both open). Until it does, every case's `scenesB
 
 | Item | Value at `6dbe6b8` | Where |
 |---|---|---|
-| Adapter version | `13.3.0` | `services/satellite/config.js:13` (`SATELLITE_ADAPTER_VERSION`) |
-| Evalscript hash | `f6ba1905fbe8` (sha1 of the NDVI evalscript, first 12 hex) | `services/satellite/ndviStatistics.js:38` (`EVALSCRIPT_HASH`) |
-| NDVI-drop threshold for "supports loss" | 0.15 | `config/verificationPolicy.js:62` (`SHARED_TUNING.satellite.ndviDropSupport`) |
-| Minimum valid-pixel fraction | 0.6 | `config/verificationPolicy.js:61` |
-| Pre-event window | event −40 to −5 days | `config/verificationPolicy.js:59` (`preWindowDays: [40, 5]`) |
-| Post-event window | event +1 to +20 days, capped at the run date | `config/verificationPolicy.js:60`, `services/satelliteVerification.service.js:23-37` |
-| Scene cloud limit for parcel processing | 0.9 by default (`SATELLITE_PROCESSING_SCENE_CLOUD_MAX`); sent to the Statistical API as `maxCloudCoverage` 90 | `services/satellite/config.js:114`, `services/satellite/provider.js:221,255` |
-| Discovery cloud limit | 0.3 (`SATELLITE_CLOUD_MAX`) | `services/satellite/config.js:108` |
-| Scenes per STAC search (`maxScenes`) | 10 per window | `services/satellite/config.js:107`, `services/satellite/provider.js:142-155` |
-| Default policy | `v1-legacy` | `config/env.js:122` |
-| Policy hash, `v1-legacy`, code-default rules | `699b2c247a2b1c610c5f0191a529ae72bbb77e3ce91f7d997a31028cbfe1283d` | `config/verificationPolicy.js:119-131`. The hash also covers `CLAIM_WINDOW_DAYS`, `CLAIM_AREA_OVERAGE_FRACTION` and `CLAIM_OVERLAP_TOLERANCE_M`. Their values at run time were not recorded. |
-| STAC and statistics endpoints | code defaults `https://catalogue.dataspace.copernicus.eu/stac`, `https://sh.dataspace.copernicus.eu/api/v1/statistics` | `services/satellite/config.js:21-24`; any environment override at run time is unknown |
+| Adapter version | `13.3.0` | `src/services/satellite/config.js:13` (`SATELLITE_ADAPTER_VERSION`) |
+| Evalscript hash | `f6ba1905fbe8` (sha1 of the NDVI evalscript, first 12 hex) | `src/services/satellite/ndviStatistics.js:38` (`EVALSCRIPT_HASH`) |
+| NDVI-drop threshold for "supports loss" | 0.15 | `src/config/verificationPolicy.js:62` (`SHARED_TUNING.satellite.ndviDropSupport`) |
+| Minimum valid-pixel fraction | 0.6 | `src/config/verificationPolicy.js:61` |
+| Pre-event window | event −40 to −5 days | `src/config/verificationPolicy.js:59` (`preWindowDays: [40, 5]`) |
+| Post-event window | event +1 to +20 days, capped at the run date | `src/config/verificationPolicy.js:60`, `src/services/satelliteVerification.service.js:23-37` |
+| Scene cloud limit for parcel processing | 0.9 by default (`SATELLITE_PROCESSING_SCENE_CLOUD_MAX`); sent to the Statistical API as `maxCloudCoverage` 90 | `src/services/satellite/config.js:114`, `src/services/satellite/provider.js:221,255` |
+| Discovery cloud limit | 0.3 (`SATELLITE_CLOUD_MAX`) | `src/services/satellite/config.js:108` |
+| Scenes per STAC search (`maxScenes`) | 10 per window | `src/services/satellite/config.js:107`, `src/services/satellite/provider.js:142-155` |
+| Default policy | `v1-legacy` | `src/config/env.js:122` |
+| Policy hash, `v1-legacy`, code-default rules | `699b2c247a2b1c610c5f0191a529ae72bbb77e3ce91f7d997a31028cbfe1283d` | `src/config/verificationPolicy.js:119-131`. The hash also covers `CLAIM_WINDOW_DAYS`, `CLAIM_AREA_OVERAGE_FRACTION` and `CLAIM_OVERLAP_TOLERANCE_M`. Their values at run time were not recorded. |
+| STAC and statistics endpoints | code defaults `https://catalogue.dataspace.copernicus.eu/stac`, `https://sh.dataspace.copernicus.eu/api/v1/statistics` | `src/services/satellite/config.js:21-24`; any environment override at run time is unknown |
 
 **Is the 0.9 scene cloud limit consistent with the record?** Yes, as far as the record can show.
 Every recorded pre-event scene for the three `south_tn_floods_2023` squares had a cloud fraction of
@@ -61,9 +61,9 @@ failed only on the post-event window. The Statistical API filters scenes by `max
 the limit in effect was at least about 0.53. This assumes the API filters on the same tile cloud
 cover that the catalogue reports. The record cannot confirm the exact value.
 
-**File times.** `services/satellite/config.js`, `services/satellite/satelliteAdapter.js` and
-`services/satellite/provider.js` have a modification time of 2026-10-16 15:11:14. The result file's
-is 15:12:09, 55 s later. `services/satellite/ndviStatistics.js` has 15:09:58. Modification times
+**File times.** `src/services/satellite/config.js`, `src/services/satellite/satelliteAdapter.js` and
+`src/services/satellite/provider.js` have a modification time of 2026-10-16 15:11:14. The result file's
+is 15:12:09, 55 s later. `src/services/satellite/ndviStatistics.js` has 15:09:58. Modification times
 show only the last write. They do not show what changed, or whether the run loaded the final
 content. Git has only "initial commit" entries for these files, so git cannot settle it either.
 
@@ -71,7 +71,7 @@ content. Git has only "initial commit" entries for these files, so git cannot se
 
 1. **Cloud fractions cover the pre-event window only.** `sceneCloudFractions` comes from
    `run.discovery.scenes`. In adapter 13.3.0 that holds only the first (pre-event) window's search,
-   while `scenes` counts both windows (`services/satellite/satelliteAdapter.js:457-494`). The
+   while `scenes` counts both windows (`src/services/satellite/satelliteAdapter.js:457-494`). The
    post-event scenes' ids, dates and cloud cover were never recorded. So a statement that the
    post-event window was cloudy is an inference, not a measurement. **Not yet fixed for future
    runs:** it needs the adapter to return `discovery.scenesByWindow` (plan Part D, test PC-7).

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildWindow, claimCentroid, fetchEventRainfall } from "../services/weatherArchive.service.js";
+import { buildWindow, claimCentroid, fetchEventRainfall } from "../src/services/weatherArchive.service.js";
 
 const NOW = new Date("2026-10-10T06:00:00.000Z");
 const GEOMETRY = { type: "Polygon", coordinates: [[[79.1, 10.7], [79.11, 10.7], [79.11, 10.71], [79.1, 10.71], [79.1, 10.7]]] };

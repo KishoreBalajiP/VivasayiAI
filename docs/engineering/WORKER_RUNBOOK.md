@@ -4,7 +4,7 @@
 
 ## What the worker does
 
-Claim checks are durable job rows in MongoDB (`models/VerificationJob.js`, ADR-021/ADR-022). A submit writes the plan inside the request; something then has to **run** the jobs:
+Claim checks are durable job rows in MongoDB (`src/models/VerificationJob.js`, ADR-021/ADR-022). A submit writes the plan inside the request; something then has to **run** the jobs:
 
 | Runner | When | Budget |
 |---|---|---|

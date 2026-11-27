@@ -1,10 +1,10 @@
 import app from "./app.js";
-import { connectDB } from "./config/db.js";
-import { env, validateEnv, assertProductionSafety, SERVER_REQUIRED } from "./config/env.js";
-import logger from "./utils/logger.js";
+import { connectDB } from "./src/config/db.js";
+import { env, validateEnv, assertProductionSafety, SERVER_REQUIRED } from "./src/config/env.js";
+import logger from "./src/utils/logger.js";
 import serverless from "serverless-http";
-import { handleScheduledWorker } from "./services/verificationWorker.service.js";
-import { assertPolicyConfigured } from "./config/verificationPolicy.js";
+import { handleScheduledWorker } from "./src/services/verificationWorker.service.js";
+import { assertPolicyConfigured } from "./src/config/verificationPolicy.js";
 
 validateEnv(SERVER_REQUIRED);
 // ADR-024: a production process (NODE_ENV=production or Lambda) refuses to boot with any mock mode or

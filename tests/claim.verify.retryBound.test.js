@@ -19,11 +19,11 @@ vi.mock("chromadb", () => ({ CloudClient: class { getCollection(...a) { return m
 vi.mock("@langchain/cohere", () => ({ CohereEmbeddings: class { embedQuery(...a) { return mocks.embedQuery(...a); } } }));
 vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class { generate(...a) { return mocks.generate(...a); } } }));
 
-import LossClaim from "../models/LossClaim.js";
-import VerificationJob from "../models/VerificationJob.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import { DEFAULT_MAX_RECOVERY_ROUNDS, ensureDefaultExecutors } from "../services/verificationJobs.service.js";
-import { drainDueJobs, requestReevaluation } from "../services/verificationWorker.service.js";
+import LossClaim from "../src/models/LossClaim.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import { DEFAULT_MAX_RECOVERY_ROUNDS, ensureDefaultExecutors } from "../src/services/verificationJobs.service.js";
+import { drainDueJobs, requestReevaluation } from "../src/services/verificationWorker.service.js";
 import { startTestDatabase, stopTestDatabase } from "./helpers.js";
 import { createClaim, fakeSupportingExecutors, providerFailure, resetDatabase, seedFarmer, submitClaim, uploadPhoto } from "./fixtures/claimFlow.js";
 

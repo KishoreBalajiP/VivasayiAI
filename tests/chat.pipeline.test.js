@@ -4,11 +4,11 @@ const mocks = vi.hoisted(() => ({ generate: vi.fn(), getCollection: vi.fn(), emb
 vi.mock("chromadb", () => ({ CloudClient: class { getCollection(...a) { return mocks.getCollection(...a); } } }));
 vi.mock("@langchain/cohere", () => ({ CohereEmbeddings: class { embedQuery(...a) { return mocks.embedQuery(...a); } } }));
 vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class { generate(...a) { return mocks.generate(...a); } } }));
-vi.mock("../services/weather.service.js", () => ({ getWeather: (...a) => mocks.weather(...a) }));
+vi.mock("../src/services/weather.service.js", () => ({ getWeather: (...a) => mocks.weather(...a) }));
 
-import ChatSession from "../models/ChatSession.js";
-import District from "../models/District.js";
-import { _resetCollectionCache, generateResponse, resolveReplyLanguage } from "../services/chat.service.js";
+import ChatSession from "../src/models/ChatSession.js";
+import District from "../src/models/District.js";
+import { _resetCollectionCache, generateResponse, resolveReplyLanguage } from "../src/services/chat.service.js";
 import { api, authHeader, clearTestDatabase, seedProfile, startTestDatabase, stopTestDatabase } from "./helpers.js";
 
 // The complete text-chat pipeline: intent -> context -> retrieval -> prompt -> model -> persistence.
@@ -182,7 +182,7 @@ describe("text chat pipeline", () => {
   });
 
   it("PL-12: LangChain retries are capped (default 1) so retries cannot outlast the timeout", async () => {
-    const { getAiMaxRetries } = await import("../utils/aiTimeout.js");
+    const { getAiMaxRetries } = await import("../src/utils/aiTimeout.js");
     const previous = process.env.AI_MAX_RETRIES;
     delete process.env.AI_MAX_RETRIES;
     expect(getAiMaxRetries()).toBe(1);

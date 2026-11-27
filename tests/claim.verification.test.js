@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import LossClaim from "../models/LossClaim.js";
-import ClaimEvidence from "../models/ClaimEvidence.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import { putObject } from "../services/s3.service.js";
-import claimAssessmentService from "../services/claimAssessment.service.js";
-import { verifyClaim } from "../services/claimVerification.service.js";
+import LossClaim from "../src/models/LossClaim.js";
+import ClaimEvidence from "../src/models/ClaimEvidence.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import { putObject } from "../src/services/s3.service.js";
+import claimAssessmentService from "../src/services/claimAssessment.service.js";
+import { verifyClaim } from "../src/services/claimVerification.service.js";
 import {
   api,
   authHeader,
@@ -25,7 +25,7 @@ import {
 
 const { mockAnalyze } = vi.hoisted(() => ({ mockAnalyze: vi.fn() }));
 
-vi.mock("../services/claimVision.service.js", () => ({
+vi.mock("../src/services/claimVision.service.js", () => ({
   analyzeClaimImage: (...args) => mockAnalyze(...args),
 }));
 

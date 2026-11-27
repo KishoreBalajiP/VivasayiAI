@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import LossClaim from "../models/LossClaim.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import { recordEvidenceRun, recordVerificationEvidence } from "../services/verificationEvidence.service.js";
+import LossClaim from "../src/models/LossClaim.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import { recordEvidenceRun, recordVerificationEvidence } from "../src/services/verificationEvidence.service.js";
 import {
   api,
   authHeader,

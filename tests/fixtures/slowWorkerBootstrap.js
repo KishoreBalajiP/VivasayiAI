@@ -10,7 +10,7 @@
 // The loopback-only guard first, before anything can open a connection.
 import "./networkGuard.js";
 
-const { setExecutor } = await import("../../services/verificationJobs.service.js");
+const { setExecutor } = await import("../../src/services/verificationJobs.service.js");
 const STEPS = ["ai_assessment", "land_documents", "official_land_record", "satellite", "weather", "engine"];
 const slowStep = process.env.WORKER_FIXTURE_SLOW_STEP || null;
 const slowMs = Number(process.env.WORKER_FIXTURE_SLOW_MS) || 60_000;

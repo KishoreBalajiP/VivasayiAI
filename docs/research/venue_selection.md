@@ -155,6 +155,6 @@ Each correction was checked against the repository files.
 | Was | Now | Checked against |
 |---|---|---|
 | `manuscript/main.tex` uses "the generic `IEEEtran` conference class" (`\documentclass[conference]{IEEEtran}`) | journal mode (`\documentclass[journal]{IEEEtran}`) | `manuscript/main.tex` line 1 |
-| "a justification for the 0.10-style thresholds" | "the 0.15 NDVI-drop threshold (Ursu 2025 used 0.10 and 0.20)" | `config/verificationPolicy.js` `SHARED_TUNING.satellite.ndviDropSupport` = 0.15 |
+| "a justification for the 0.10-style thresholds" | "the 0.15 NDVI-drop threshold (Ursu 2025 used 0.10 and 0.20)" | `src/config/verificationPolicy.js` `SHARED_TUNING.satellite.ndviDropSupport` = 0.15 |
 | Template row: "Word or LaTeX source plus a matching PDF; maximum 40 MB" | Adds the all-authors biography requirement, the page's exact wording and both template URLs (a later correction, 2026-10-16) | https://ieeeaccess.ieee.org/authors/submission-guidelines/, fetched 2026-10-16 |
 | Reproducibility: "recorded commits" | Commits are recorded for the synthetic results and the RAG run, both from dirty trees. The 2026-10-16 satellite and acceptance JSONs record none. | `evaluation/results/*.json` `environment.commit` = `522d212` (`dirty: true`); `evaluation/live/rag_retrieval_2026-10-16.json` `commit` = `b760596` (`dirtyWorkingTree: true`); `satellite_case_studies_2026-10-16.json` and both `acceptance_*_2026-10-16.json` have no commit field |

@@ -14,7 +14,7 @@ The repository retains the following core evidence:
 - `docs/research/evaluation/live/rag_retrieval_2026-10-16.json` — historical baseline retrieval result.
 - `docs/research/evaluation/live/rag_retrieval_2026-10-16.md` — human-readable baseline summary.
 - `scripts/live/lib/ragEvalSpec.js` — frozen author-defined relevance rule; kept as historical evidence.
-- `services/chat.service.js` — retrieval guardrail for malformed header-only chunks.
+- `src/services/chat.service.js` — retrieval guardrail for malformed header-only chunks.
 - `docs/research/manuscript/main.tex` — authoritative manuscript source.
 
 ## Verified findings

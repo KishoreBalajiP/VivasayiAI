@@ -13,12 +13,12 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import ClaimEvidence from "../models/ClaimEvidence.js";
-import ImageRecord from "../models/ImageRecord.js";
-import { headObject, getObject, putObject } from "../services/s3.service.js";
-import { assertProductionSafety, isDevStorageReceiverEnabled, productionSafetyViolations, PRODUCTION_FORBIDDEN_SEAMS } from "../config/env.js";
-import { buildDevStorageUrl, isAllowedDevStorageKey, verifyDevStorage } from "../utils/devStorageSignature.js";
-import { maskUrl } from "../utils/logger.js";
+import ClaimEvidence from "../src/models/ClaimEvidence.js";
+import ImageRecord from "../src/models/ImageRecord.js";
+import { headObject, getObject, putObject } from "../src/services/s3.service.js";
+import { assertProductionSafety, isDevStorageReceiverEnabled, productionSafetyViolations, PRODUCTION_FORBIDDEN_SEAMS } from "../src/config/env.js";
+import { buildDevStorageUrl, isAllowedDevStorageKey, verifyDevStorage } from "../src/utils/devStorageSignature.js";
+import { maskUrl } from "../src/utils/logger.js";
 import { api, authHeader, startTestDatabase, stopTestDatabase } from "./helpers.js";
 import { PNG, createClaim, resetDatabase, seedFarmer } from "./fixtures/claimFlow.js";
 

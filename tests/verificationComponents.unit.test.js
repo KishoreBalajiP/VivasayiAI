@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { resolvePolicy } from "../config/verificationPolicy.js";
-import { groupEvidence, isReviewCase, resolveComponents } from "../services/verificationComponents.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
+import { groupEvidence, isReviewCase, resolveComponents } from "../src/services/verificationComponents.js";
 
 // ADR-020 resolver. PURE unit tests: evidence in, per-component outcomes out.
 

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { parseCsv } from "../../rag/ingestHelpers.js";
+import { parseCsv } from "../../src/rag/ingestHelpers.js";
 import { writeJsonOnce } from "./lib/writeOnce.js";
 import { agreement, buildPool, csvEscape, disagreements, finalQrels, humanMetrics, validateLabels } from "./lib/ragHumanEval.js";
 

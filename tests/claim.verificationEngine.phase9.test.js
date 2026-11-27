@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   evaluateClaimVerification,
   VERIFICATION_ENGINE_VERSION,
-} from "../services/claimVerificationEngine.service.js";
+} from "../src/services/claimVerificationEngine.service.js";
 
 // Test geometries
 const squareGeometry = (size = 0.009) => ({

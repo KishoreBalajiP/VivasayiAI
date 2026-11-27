@@ -4,12 +4,12 @@
 // Idempotent: only documents missing `cognitoSub` are updated; already-scoped rows are untouched.
 // Run: `node scripts/backfillOwnership.js [--dry-run]`
 import mongoose from "mongoose";
-import { connectDB } from "../config/db.js";
-import { validateEnv, SERVER_REQUIRED } from "../config/env.js";
-import logger from "../utils/logger.js";
-import User from "../models/User.js";
-import ChatSession from "../models/ChatSession.js";
-import FarmProfile from "../models/FarmProfile.js";
+import { connectDB } from "../src/config/db.js";
+import { validateEnv, SERVER_REQUIRED } from "../src/config/env.js";
+import logger from "../src/utils/logger.js";
+import User from "../src/models/User.js";
+import ChatSession from "../src/models/ChatSession.js";
+import FarmProfile from "../src/models/FarmProfile.js";
 
 validateEnv(SERVER_REQUIRED);
 

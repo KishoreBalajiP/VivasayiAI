@@ -14,7 +14,7 @@ import {
   SAFE_AI_LABEL,
 } from "../scripts/eval/fusion.eval.js";
 import { parseNumbersTex, stripComments } from "../scripts/eval/checkManuscriptNumbers.js";
-import { POLICY_IDS } from "../config/verificationPolicy.js";
+import { POLICY_IDS } from "../src/config/verificationPolicy.js";
 
 // Research alignment with ADR-022 (owner decisions D1, D2, D5).
 //   EV-16  the published fusion rows reproduce byte for byte; the v1.1-safe-ai row is computed, not assumed.

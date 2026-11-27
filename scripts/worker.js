@@ -92,7 +92,7 @@ export const runWorkerCli = async ({ argv = process.argv.slice(2), out = (line) 
   }
 
   // Configuration first, and the database guard BEFORE anything connects.
-  const envModule = await import("../config/env.js");
+  const envModule = await import("../src/config/env.js");
   const { env, validateEnv, CHAT_REQUIRED } = envModule;
   const database = checkWorkerDatabase({ uri: env.mongoUri, allowRemote: process.env.WORKER_ALLOW_REMOTE_DB === "true" });
   if (!database.ok) {
@@ -103,7 +103,7 @@ export const runWorkerCli = async ({ argv = process.argv.slice(2), out = (line) 
     // The step executors load the chat module, which needs the AI, embedding and Chroma settings at
     // import (placeholders are enough for a run whose steps make no model call).
     validateEnv(["MONGO_URI", ...CHAT_REQUIRED, "COHERE_API_KEY"]);
-    const { assertPolicyConfigured } = await import("../config/verificationPolicy.js");
+    const { assertPolicyConfigured } = await import("../src/config/verificationPolicy.js");
     assertPolicyConfigured();
     // ADR-024: never run a production worker with a mock mode or the dev upload receiver configured.
     envModule.assertProductionSafety();
@@ -113,7 +113,7 @@ export const runWorkerCli = async ({ argv = process.argv.slice(2), out = (line) 
   }
 
   const mongoose = (await import("mongoose")).default;
-  const { default: logger } = await import("../utils/logger.js");
+  const { default: logger } = await import("../src/utils/logger.js");
   const log = logger.child({ component: "worker" });
   try {
     await mongoose.connect(env.mongoUri);
@@ -122,10 +122,10 @@ export const runWorkerCli = async ({ argv = process.argv.slice(2), out = (line) 
     return EXIT.FAILED;
   }
 
-  const worker = await import("../services/verificationWorker.service.js");
+  const worker = await import("../src/services/verificationWorker.service.js");
   try {
     if (options.requeueDead) {
-      const { requeueDeadJobs } = await import("../services/verificationJobs.service.js");
+      const { requeueDeadJobs } = await import("../src/services/verificationJobs.service.js");
       const summary = await requeueDeadJobs({
         claimId: options.claimId,
         steps: options.steps.length ? options.steps : null,

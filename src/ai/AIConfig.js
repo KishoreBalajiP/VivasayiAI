@@ -1,4 +1,4 @@
-import { env } from "../../config/env.js";
+import { env } from "../config/env.js";
 
 // Centralized AI runtime configuration.
 // All AI constants live here (12_Technical_Guidelines §2 #6: "no magic numbers").

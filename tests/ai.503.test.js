@@ -26,8 +26,8 @@ import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import sharp from "sharp";
 import { api, authHeader } from "./helpers.js";
-import { signAccessToken } from "../utils/token.js";
-import { putObject } from "../services/s3.service.js";
+import { signAccessToken } from "../src/utils/token.js";
+import { putObject } from "../src/services/s3.service.js";
 
 const { mockGenerate } = vi.hoisted(() => {
   // Force the AI + storage seams to their production paths BEFORE any module import reads
@@ -41,7 +41,7 @@ const { mockGenerate } = vi.hoisted(() => {
   return { mockGenerate: vi.fn() };
 });
 
-vi.mock("../services/chat.service.js", () => ({
+vi.mock("../src/services/chat.service.js", () => ({
   model: {
     generate: (...args) => mockGenerate(...args),
   },
@@ -81,7 +81,7 @@ describe("AI 503 root-cause regression: production default timeout", () => {
   it("AI-503-A2: the production AI timeout default stays below the API Gateway ceiling", async () => {
     const previous = process.env.GEMINI_TIMEOUT_MS;
     delete process.env.GEMINI_TIMEOUT_MS;
-    const { getDefaultTimeoutMs } = await import("../utils/aiTimeout.js");
+    const { getDefaultTimeoutMs } = await import("../src/utils/aiTimeout.js");
     process.env.GEMINI_TIMEOUT_MS = previous;
     expect(getDefaultTimeoutMs()).toBe(25000);
     // Hard ceiling for synchronous API Gateway / Lambda invocations.
@@ -96,7 +96,7 @@ describe("AI 503 root-cause regression: withAiTimeout wrapper (shared by all AI 
   });
 
   it("AI-503-A4: withAiTimeout resolves when the work settles in time and rejects with AiTimeoutError when it doesn't", async () => {
-    const { withAiTimeout, AiTimeoutError } = await import("../utils/aiTimeout.js");
+    const { withAiTimeout, AiTimeoutError } = await import("../src/utils/aiTimeout.js");
     const value = await withAiTimeout(async () => {
       await sleep(20);
       return "ok";
@@ -114,9 +114,9 @@ describe("AI 503 root-cause regression: withAiTimeout wrapper (shared by all AI 
     // The chat text path goes through chat.service.generateResponse. We drive the same
     // withAiTimeout wrapper that the real call site uses, with a hung provider.
     mockGenerate.mockImplementationOnce(() => new Promise(() => {}));
-    const { generateResponse } = await import("../services/chat.service.js");
+    const { generateResponse } = await import("../src/services/chat.service.js");
     generateResponse.mockImplementationOnce(async () => {
-      const { withAiTimeout, AiTimeoutError } = await import("../utils/aiTimeout.js");
+      const { withAiTimeout, AiTimeoutError } = await import("../src/utils/aiTimeout.js");
       try {
         const result = await withAiTimeout(
           () => mockGenerate([[{ content: "hi" }]]),
@@ -146,7 +146,7 @@ describe("AI 503 root-cause regression: withAiTimeout wrapper (shared by all AI 
 
   it("AI-503-A5: a hung claim-vision call (claimVision.service) is bounded by the same timeout", async () => {
     mockGenerate.mockImplementationOnce(() => new Promise(() => {}));
-    const claimVision = await import("../services/claimVision.service.js");
+    const claimVision = await import("../src/services/claimVision.service.js");
     const start = Date.now();
     let caught;
     try {
@@ -166,7 +166,7 @@ describe("AI 503 root-cause regression: withAiTimeout wrapper (shared by all AI 
 
   it("AI-503-A6: a hung chat-image vision call (vision.service) is bounded by the same timeout", async () => {
     mockGenerate.mockImplementationOnce(() => new Promise(() => {}));
-    const vision = await import("../services/vision.service.js");
+    const vision = await import("../src/services/vision.service.js");
     const start = Date.now();
     let caught;
     try {
@@ -273,7 +273,7 @@ describe("AI 503 root-cause regression: /verify auto-triggers assessment", () =>
     expect(presign.status).toBe(200);
     const { uploadId } = presign.body.data;
 
-    const ClaimEvidence = (await import("../models/ClaimEvidence.js")).default;
+    const ClaimEvidence = (await import("../src/models/ClaimEvidence.js")).default;
     const evidence = await ClaimEvidence.findOne({ uploadId });
     expect(evidence).toBeTruthy();
     await putObject({ key: evidence.s3Key, buffer: imageBuffer, mediaType: "image/png" });
@@ -315,7 +315,7 @@ describe("AI 503 root-cause regression: /verify auto-triggers assessment", () =>
     expect(res.status).toBe(500);
     expect(elapsed).toBeLessThan(5000);
 
-    const LossClaim = (await import("../models/LossClaim.js")).default;
+    const LossClaim = (await import("../src/models/LossClaim.js")).default;
     const stored = await LossClaim.findById(seeded.claim.id).lean();
     // The claim must NOT have been moved into a decision state — the deterministic engine is
     // never allowed to see a fabricated assessment.
@@ -332,8 +332,8 @@ describe("AI 503 root-cause regression: /verify auto-triggers assessment", () =>
       .set(seeded.auth);
     expect(res.status).toBe(500);
 
-    const LossClaim = (await import("../models/LossClaim.js")).default;
-    const ClaimAudit = (await import("../models/ClaimAudit.js")).default;
+    const LossClaim = (await import("../src/models/LossClaim.js")).default;
+    const ClaimAudit = (await import("../src/models/ClaimAudit.js")).default;
 
     const stored = await LossClaim.findById(seeded.claim.id).lean();
     expect(stored.state).toBe("submitted");
@@ -356,7 +356,7 @@ describe("AI 503 root-cause regression: /verify auto-triggers assessment", () =>
     feedVisionAnswer();
 
     // Pre-create the assessment the production-realistic way.
-    const { assessClaimEvidence } = await import("../services/claimAssessment.service.js");
+    const { assessClaimEvidence } = await import("../src/services/claimAssessment.service.js");
     await assessClaimEvidence({
       claimId: seeded.claim.id,
       cognitoSub: seeded.cognitoSub,
@@ -435,7 +435,7 @@ describe("AI 503 root-cause regression: /verify auto-triggers assessment", () =>
     expect(presign.status).toBe(200);
     const { uploadId } = presign.body.data;
 
-    const ImageRecord = (await import("../models/ImageRecord.js")).default;
+    const ImageRecord = (await import("../src/models/ImageRecord.js")).default;
     const imageRecord = await ImageRecord.findOne({ uploadId });
     await putObject({ key: imageRecord.s3Key, buffer: imageBuffer, mediaType: "image/png" });
 
@@ -487,7 +487,7 @@ describe("AI 503 root-cause regression: /verify auto-triggers assessment", () =>
       await presignPutComplete(seeded.auth, seeded.claim.id);
       await presignPutComplete(seeded.auth, seeded.claim.id);
       expect(
-        await (await import("../models/ClaimEvidence.js")).default.countDocuments({
+        await (await import("../src/models/ClaimEvidence.js")).default.countDocuments({
           claimId: seeded.claim._id ?? seeded.claim.id,
         }),
       ).toBe(2);
@@ -512,13 +512,13 @@ describe("AI 503 root-cause regression: /verify auto-triggers assessment", () =>
       // Both a sanitized body (no provider internals / stack traces) and the preserved claim.
       expect(typeof res.body.message).toBe("string");
 
-      const LossClaim = (await import("../models/LossClaim.js")).default;
+      const LossClaim = (await import("../src/models/LossClaim.js")).default;
       const stored = await LossClaim.findById(seeded.claim.id).lean();
       expect(stored.state).toBe("submitted");
 
       // The assessment must be left `failed` (retryable), never stuck in `processing` — a stuck
       // slot would make every later retry a silent no-op reuse.
-      const ClaimAssessment = (await import("../models/ClaimAssessment.js")).default;
+      const ClaimAssessment = (await import("../src/models/ClaimAssessment.js")).default;
       const assessment = await ClaimAssessment.findOne({ claimId: stored._id }).lean();
       expect(assessment.status).toBe("failed");
     } finally {

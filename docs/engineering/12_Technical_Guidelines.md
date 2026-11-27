@@ -132,7 +132,7 @@ src/
 
 ## 7. Logging
 
-- Current: `utils/logentries.js` (file append) — **unused and unsuitable for Lambda**.
+- Current: `src/utils/logentries.js` (file append) — **unused and unsuitable for Lambda**.
 - Target: structured JSON logs (pino) → CloudWatch/OTel; request-id correlation.
 - Log events: auth, chat latency breakdown (embed, retrieve, generate), errors, cost markers. Never log raw PII.
 

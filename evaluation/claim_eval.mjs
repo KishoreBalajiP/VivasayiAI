@@ -5,7 +5,7 @@
 //   VIVASAYI_SKIP_DOTENV=1 node evaluation/claim_eval.mjs [--policy=v2-components] [--out=evaluation/claim_results.json]
 import { writeFileSync } from "node:fs";
 import { buildScenarios, decide, PHOTOS, RIGHTS } from "../scripts/eval/fusion.eval.js";
-import { resolvePolicy } from "../config/verificationPolicy.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
 
 const arg = (name, fallback) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || `--${name}=${fallback}`).split("=")[1];
 const policyId = arg("policy", "v2-components");

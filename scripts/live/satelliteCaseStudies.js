@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SATELLITE_ADAPTER_VERSION } from "../../services/satellite/config.js";
-import { EVALSCRIPT_HASH } from "../../services/satellite/ndviStatistics.js";
+import { SATELLITE_ADAPTER_VERSION } from "../../src/services/satellite/config.js";
+import { EVALSCRIPT_HASH } from "../../src/services/satellite/ndviStatistics.js";
 import { ResultExistsError, writeJsonOnce } from "./lib/writeOnce.js";
 
 // LIVE satellite case studies against the Copernicus Data Space Ecosystem (real Sentinel-2 L2A data).
@@ -215,11 +215,11 @@ const main = async () => {
   if (existsSync(outFile)) throw new ResultExistsError(outFile);
   const runStartedAt = new Date().toISOString();
 
-  const { runSatelliteAnalysis } = await import("../../services/satellite/satelliteAdapter.js");
-  const { buildClaimWindows } = await import("../../services/satelliteVerification.service.js");
-  const { resolveSatelliteConfig } = await import("../../services/satellite/config.js");
-  const { createSatelliteProvider } = await import("../../services/satellite/provider.js");
-  const { resolvePolicy } = await import("../../config/verificationPolicy.js");
+  const { runSatelliteAnalysis } = await import("../../src/services/satellite/satelliteAdapter.js");
+  const { buildClaimWindows } = await import("../../src/services/satelliteVerification.service.js");
+  const { resolveSatelliteConfig } = await import("../../src/services/satellite/config.js");
+  const { createSatelliteProvider } = await import("../../src/services/satellite/provider.js");
+  const { resolvePolicy } = await import("../../src/config/verificationPolicy.js");
   const policy = resolvePolicy();
   const runConfig = resolveSatelliteConfig();
 
@@ -251,7 +251,7 @@ const main = async () => {
     const aoi = square(79.2, 10.8, 100);
     const window = { start: "2024-01-01T00:00:00Z", end: "2024-01-31T23:59:59Z" };
     const production = await provider.executeProcessing({ aoi: { bbox: [aoi.coordinates[0][0][0], aoi.coordinates[0][0][1], aoi.coordinates[0][2][0], aoi.coordinates[0][2][1]] }, geometry: aoi, window, token });
-    const { buildStatisticalRequest, parseStatisticalResponse } = await import("../../poc/satellite/satellitePoc.js");
+    const { buildStatisticalRequest, parseStatisticalResponse } = await import("../../src/poc/satellite/satellitePoc.js");
     const pocBody = buildStatisticalRequest({ bbox: [aoi.coordinates[0][0][0], aoi.coordinates[0][0][1], aoi.coordinates[0][2][0], aoi.coordinates[0][2][1]], start: window.start, end: window.end });
     const pocRes = await fetch(config.statisticsUrl, { method: "POST", headers: { Authorization: `Bearer ${token.accessToken}`, "Content-Type": "application/json" }, body: JSON.stringify(pocBody) });
     const pocJson = await pocRes.json().catch(() => ({}));

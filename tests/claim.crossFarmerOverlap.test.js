@@ -4,15 +4,15 @@ vi.hoisted(() => {
   process.env.CLAIM_VERIFICATION_POLICY = "v2-components";
 });
 
-import LossClaim from "../models/LossClaim.js";
-import ClaimEvidence from "../models/ClaimEvidence.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import ImageRecord from "../models/ImageRecord.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import { putObject } from "../services/s3.service.js";
-import claimAssessmentService from "../services/claimAssessment.service.js";
-import { findCrossFarmerOverlap } from "../services/crossFarmerOverlap.service.js";
+import LossClaim from "../src/models/LossClaim.js";
+import ClaimEvidence from "../src/models/ClaimEvidence.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import ImageRecord from "../src/models/ImageRecord.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import { putObject } from "../src/services/s3.service.js";
+import claimAssessmentService from "../src/services/claimAssessment.service.js";
+import { findCrossFarmerOverlap } from "../src/services/crossFarmerOverlap.service.js";
 import {
   api,
   adminHeader,
@@ -28,7 +28,7 @@ import {
 // automatic duplicate verdict, never reject, and never reveal the other farmer's claim.
 
 const { mockAnalyze } = vi.hoisted(() => ({ mockAnalyze: vi.fn() }));
-vi.mock("../services/claimVision.service.js", () => ({
+vi.mock("../src/services/claimVision.service.js", () => ({
   analyzeClaimImage: (...args) => mockAnalyze(...args),
 }));
 

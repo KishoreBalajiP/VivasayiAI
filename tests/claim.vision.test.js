@@ -9,7 +9,7 @@ import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest
 
 const { mockGenerate } = vi.hoisted(() => ({ mockGenerate: vi.fn() }));
 
-vi.mock("../services/chat.service.js", () => ({
+vi.mock("../src/services/chat.service.js", () => ({
   model: { generate: (...args) => mockGenerate(...args) },
   generateResponse: vi.fn(),
   performRAG: vi.fn(),
@@ -56,7 +56,7 @@ describe("agricultural loss claim — Phase 4 claim-loss vision service", () => 
   beforeAll(async () => {
     process.env.IMAGE_AI_MODE = "live";
     vi.resetModules();
-    claimVision = await import("../services/claimVision.service.js");
+    claimVision = await import("../src/services/claimVision.service.js");
   });
 
   afterAll(async () => {

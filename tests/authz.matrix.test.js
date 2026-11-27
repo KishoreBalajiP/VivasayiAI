@@ -16,12 +16,12 @@ vi.mock("chromadb", () => ({ CloudClient: class { getCollection(...a) { return m
 vi.mock("@langchain/cohere", () => ({ CohereEmbeddings: class { embedQuery(...a) { return mocks.embedQuery(...a); } } }));
 vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class { generate(...a) { return mocks.generate(...a); } } }));
 
-import claimRoutes from "../routes/claims.js";
-import adminRoutes from "../routes/admin.js";
-import ImageRecord from "../models/ImageRecord.js";
-import VerificationJob from "../models/VerificationJob.js";
-import { putObject } from "../services/s3.service.js";
-import { setExecutor } from "../services/verificationJobs.service.js";
+import claimRoutes from "../src/routes/claims.js";
+import adminRoutes from "../src/routes/admin.js";
+import ImageRecord from "../src/models/ImageRecord.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import { putObject } from "../src/services/s3.service.js";
+import { setExecutor } from "../src/services/verificationJobs.service.js";
 import { api, authHeader, startTestDatabase, stopTestDatabase } from "./helpers.js";
 import { OBSERVATIONS, PNG, attachDocument, createClaim, modelAnswer, resetDatabase, seedFarmer, sideEffectSnapshot, submitClaim, uploadPhoto } from "./fixtures/claimFlow.js";
 
@@ -98,7 +98,7 @@ describe("authorisation sweep over every claim and admin route (AZ)", () => {
     const uploadId = await uploadPhoto(farmer.user, claimId);
     const documentId = await attachDocument(farmer.user, claimId, "land_record");
     await submitClaim(farmer.user, claimId);
-    const { createReviewCase } = await import("../services/manualReview.service.js");
+    const { createReviewCase } = await import("../src/services/manualReview.service.js");
     const reviewCase = await createReviewCase({ claimId, cognitoSub: farmer.user, source: "AI_IMAGE", reasons: ["ai_no_damage_needs_review"], metadata: { component: "manual_review" } });
     owner = { ...farmer, claimId };
     // The intruder: a farmer with a profile, a parcel and an upload of their own.

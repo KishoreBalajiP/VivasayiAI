@@ -1,5 +1,5 @@
-import { computeInsideParcel, computeOverlapAcres } from "../../services/claimSpatial.service.js";
-import { validateParcelGeometry } from "../../services/parcelGeometry.service.js";
+import { computeInsideParcel, computeOverlapAcres } from "../../src/services/claimSpatial.service.js";
+import { validateParcelGeometry } from "../../src/services/parcelGeometry.service.js";
 import { between, confusion, pick, rate, rng, scores, summary } from "./lib/metrics.js";
 
 // Geometry and overlap evaluation against ANALYTIC ground truth.

@@ -15,8 +15,8 @@ import { getWeather } from "./weather.service.js";
 import District from "../models/District.js";
 import LossClaim from "../models/LossClaim.js";
 import * as farmProfileService from "./farmProfile.service.js";
-import { CONTEXT_NEEDS, INTENTS, classifyIntent } from "../src/ai/Intent.js";
-import { assessSufficiency, buildFollowUpInstruction } from "../src/ai/ContextSufficiency.js";
+import { CONTEXT_NEEDS, INTENTS, classifyIntent } from "../ai/Intent.js";
+import { assessSufficiency, buildFollowUpInstruction } from "../ai/ContextSufficiency.js";
 import { analyzeQuery } from "../rag/retrieve.js";
 import { districtReference } from "../config/districts.js";
 

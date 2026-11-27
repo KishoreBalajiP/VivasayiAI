@@ -1,9 +1,9 @@
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import District from "../../models/District.js";
-import FarmProfile from "../../models/FarmProfile.js";
-import LossClaim from "../../models/LossClaim.js";
-import { assembleContext } from "../../services/context.service.js";
+import District from "../../src/models/District.js";
+import FarmProfile from "../../src/models/FarmProfile.js";
+import LossClaim from "../../src/models/LossClaim.js";
+import { assembleContext } from "../../src/services/context.service.js";
 import { classifyIntent } from "../../src/ai/Intent.js";
 import { confusionMatrix, rate, summary } from "./lib/metrics.js";
 

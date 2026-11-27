@@ -9,15 +9,15 @@ vi.hoisted(() => {
 });
 
 const { mockGenerate } = vi.hoisted(() => ({ mockGenerate: vi.fn() }));
-vi.mock("../services/chat.service.js", () => ({
+vi.mock("../src/services/chat.service.js", () => ({
   model: { generate: (...args) => mockGenerate(...args) },
   generateResponse: vi.fn(),
   performRAG: vi.fn(),
 }));
 
-import ApiError from "../utils/ApiError.js";
-import { AiTimeoutError } from "../utils/aiTimeout.js";
-import logger from "../utils/logger.js";
+import ApiError from "../src/utils/ApiError.js";
+import { AiTimeoutError } from "../src/utils/aiTimeout.js";
+import logger from "../src/utils/logger.js";
 import {
   PROVIDER_ERROR_CODES,
   PROVIDER_ERROR_KINDS,
@@ -25,8 +25,8 @@ import {
   classifyProviderError,
   logProviderError,
   toProviderError,
-} from "../utils/providerErrors.js";
-import { analyzeClaimImage } from "../services/claimVision.service.js";
+} from "../src/utils/providerErrors.js";
+import { analyzeClaimImage } from "../src/services/claimVision.service.js";
 
 // Provider error taxonomy (plan A1): PE-1..PE-3. Pure, apart from the claim-vision call site, which
 // uses a fake model.

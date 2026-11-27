@@ -9,7 +9,7 @@ import { htmlTitle, htmlToText } from "./advisorySources.js";
 // only: nothing is written to Chroma.
 // Usage: node rag/buildAdvisoryIndex.js --base=<index tag> --corpus=<corpus tag> --tag=<new tag> [--dry-run]
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 // Pure: one manifest document and its decoded text -> chunks plus a status for the manifest. Pages are
 // decoded as latin1 because the portal serves ISO-8859-1 and no charset on many pages.
@@ -79,7 +79,7 @@ if (isMain) {
     vectors: [...existing.embeddings, ...vectors],
     manifest: { name: "ragLocalIndex", tag, createdAt: new Date().toISOString(), ...gitState(), model: base.manifest.model, inputType: base.manifest.inputType, chunker: `${base.manifest.chunker}+${ADVISORY_CHUNKER}`, corpus: `${base.manifest.corpus}+advisory`, base: { tag: baseTag, manifestSha256: base.manifestSha256, count }, advisory: { corpusTag, ...summary, documents } },
   });
-  const { writeResultOnce } = await import("../scripts/live/lib/writeOnce.js");
+  const { writeResultOnce } = await import("../../scripts/live/lib/writeOnce.js");
   writeResultOnce(join(root, "docs", "research", "evaluation", "live", "rag", "manifests", `${tag}.manifest.json`), readFileSync(join(outDir, "manifest.json")));
   console.log(JSON.stringify({ written: relative(root, written.dir), count: written.count, summary }));
   process.exit(0);

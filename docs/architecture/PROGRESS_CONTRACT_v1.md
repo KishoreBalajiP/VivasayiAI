@@ -6,8 +6,8 @@
 
 | File | What it is |
 |---|---|
-| `services/claimProgress.js` | The pure builder (`buildFarmerProgress`, `buildSatelliteDisplay`) and the vocabulary |
-| `services/claimProgress.service.js` | Loads the claim's rows and calls the builder (read-only) |
+| `src/services/claimProgress.js` | The pure builder (`buildFarmerProgress`, `buildSatelliteDisplay`) and the vocabulary |
+| `src/services/claimProgress.service.js` | Loads the claim's rows and calls the builder (read-only) |
 | `docs/architecture/progress-contract-v1.json` | **The machine-readable vocabulary.** Every stage × status × explanation key, every action, every satellite status and reason code, every overall status. Generated from the builder; the frontend copies it. |
 | `docs/architecture/progress-v1.example.json` | The builder's output for 20 named scenarios, plus one full response. Generated; the frontend's fixture. |
 | `tests/fixtures/progressScenarios.js` | The scenarios. `VIVASAYI_SKIP_DOTENV=1 node tests/fixtures/progressScenarios.js --write` regenerates both JSON files. |

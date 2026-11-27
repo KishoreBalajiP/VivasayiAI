@@ -6,7 +6,7 @@ import {
   approverIsValid,
   isHeldAssessment,
   isOverrideableFrom,
-} from "../services/adminOverrideRules.service.js";
+} from "../src/services/adminOverrideRules.service.js";
 import {
   QUEUE_STATES,
   normalizeQueueFilters,
@@ -15,17 +15,17 @@ import {
   compareQueueRows,
   serializeQueueEntry,
   buildPostMatch,
-} from "../services/adminQueue.service.js";
+} from "../src/services/adminQueue.service.js";
 import {
   computeDashboardMetrics,
   isEmptyDashboard,
-} from "../services/adminDashboard.service.js";
+} from "../src/services/adminDashboard.service.js";
 import {
   geometryFingerprint,
   buildInvestigationEntries,
   summarizeInvestigation,
-} from "../services/adminInvestigation.service.js";
-import { APPEAL_ELIGIBLE_STATES } from "../models/Appeal.js";
+} from "../src/services/adminInvestigation.service.js";
+import { APPEAL_ELIGIBLE_STATES } from "../src/models/Appeal.js";
 
 // Phase 10 (E9-S10) — pure logic suites: admin override rules, review-queue filters/orders,
 // dashboard aggregation and fraud-investigation signals. No DB, no HTTP — deterministic only.

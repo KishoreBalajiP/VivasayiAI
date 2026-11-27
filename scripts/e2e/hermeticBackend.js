@@ -174,7 +174,7 @@ export const runHarness = async ({ argv = process.argv.slice(2) } = {}) => {
     process.env.DEV_STORAGE_PUBLIC_BASE_URL = apiUrl;
 
     // 2b. What the application loaded (HX-2).
-    const envModule = await import("../../config/env.js");
+    const envModule = await import("../../src/config/env.js");
     const problems = checkHermeticEnv({ source: process.env, appEnv: envModule.env });
     if (problems.length) {
       log(`refusing to start: ${problems.join("; ")}`);
@@ -189,13 +189,13 @@ export const runHarness = async ({ argv = process.argv.slice(2) } = {}) => {
     if (options.mongo === "local") await mongoose.connection.db.dropDatabase();
     const app = (await import("../../app.js")).default;
     await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
-    const { assertPolicyConfigured, resolvePolicy } = await import("../../config/verificationPolicy.js");
+    const { assertPolicyConfigured, resolvePolicy } = await import("../../src/config/verificationPolicy.js");
     assertPolicyConfigured();
     envModule.assertProductionSafety();
     const policy = resolvePolicy();
 
     // 6. The fake Gemini (shared state with a process worker through the scenario file).
-    const { model } = await import("../../services/chat.service.js");
+    const { model } = await import("../../src/services/chat.service.js");
     const { createFakeGemini, installFakeGemini, loadPromptConstants, DEFAULT_FARMER_NAME } = await import("./lib/fakeGemini.js");
     const fake = createFakeGemini({ prompts: await loadPromptConstants() });
     installFakeGemini(model, fake);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inspectPolygonRing, positionIsInRange, validateParcelGeometry } from "../services/parcelGeometry.service.js";
+import { inspectPolygonRing, positionIsInRange, validateParcelGeometry } from "../src/services/parcelGeometry.service.js";
 
 // Coordinate ranges are enforced by the shared validator itself, not only by the API schema.
 describe("coordinate range validation", () => {

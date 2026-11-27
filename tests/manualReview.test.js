@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import LossClaim from "../models/LossClaim.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import ImageRecord from "../models/ImageRecord.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import { putObject } from "../services/s3.service.js";
-import AdminAction from "../models/AdminAction.js";
-import VerificationJob from "../models/VerificationJob.js";
-import { createReviewCase } from "../services/manualReview.service.js";
-import { examineOwnershipDocumentsForClaim } from "../services/landDocumentExamination.service.js";
+import LossClaim from "../src/models/LossClaim.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import ImageRecord from "../src/models/ImageRecord.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import { putObject } from "../src/services/s3.service.js";
+import AdminAction from "../src/models/AdminAction.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import { createReviewCase } from "../src/services/manualReview.service.js";
+import { examineOwnershipDocumentsForClaim } from "../src/services/landDocumentExamination.service.js";
 import {
   api,
   adminHeader,

@@ -6,20 +6,20 @@ const { mockGenerate } = vi.hoisted(() => {
   process.env.IMAGE_AI_MODE = "live";
   return { mockGenerate: vi.fn() };
 });
-vi.mock("../services/chat.service.js", () => ({
+vi.mock("../src/services/chat.service.js", () => ({
   model: { generate: (...args) => mockGenerate(...args) },
   performRAG: vi.fn().mockResolvedValue({ context: null, sourceCount: 0, sources: [] }),
   generateResponse: vi.fn(),
 }));
 
-import ClaimAudit from "../models/ClaimAudit.js";
-import ImageRecord from "../models/ImageRecord.js";
-import LossClaim from "../models/LossClaim.js";
-import User from "../models/User.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import logger from "../utils/logger.js";
-import { putObject } from "../services/s3.service.js";
-import { compareContext, examineOwnershipDocument, examineOwnershipDocumentsForClaim, extentToAcres, looksLikeInstruction, normalizeExtraction } from "../services/landDocumentExamination.service.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import ImageRecord from "../src/models/ImageRecord.js";
+import LossClaim from "../src/models/LossClaim.js";
+import User from "../src/models/User.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import logger from "../src/utils/logger.js";
+import { putObject } from "../src/services/s3.service.js";
+import { compareContext, examineOwnershipDocument, examineOwnershipDocumentsForClaim, extentToAcres, looksLikeInstruction, normalizeExtraction } from "../src/services/landDocumentExamination.service.js";
 import { api, authHeader, clearTestDatabase, seedProfile, squareGeometry, startTestDatabase, stopTestDatabase } from "./helpers.js";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");

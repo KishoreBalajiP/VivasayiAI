@@ -25,17 +25,17 @@ import {
   POC_OUTCOMES,
   POC_MODES,
   EVIDENCE_STATUS_BY_OUTCOME,
-} from "../poc/satellite/satellitePoc.js";
+} from "../src/poc/satellite/satellitePoc.js";
 import {
   EVIDENCE_STATUSES,
   OPERATIVE_EVIDENCE_SOURCES,
   FUTURE_EVIDENCE_SOURCES,
   buildVerificationEvidence,
-} from "../utils/verificationEvidence.js";
-import satellitePoc from "../poc/satellite/satellitePoc.js";
-import { resolvePocConfig, redactPocConfig } from "../poc/satellite/config.js";
-import TEST_PARCEL from "../poc/satellite/testPolygon.js";
-import { CLAIM_STATES } from "../models/LossClaim.js";
+} from "../src/utils/verificationEvidence.js";
+import satellitePoc from "../src/poc/satellite/satellitePoc.js";
+import { resolvePocConfig, redactPocConfig } from "../src/poc/satellite/config.js";
+import TEST_PARCEL from "../src/poc/satellite/testPolygon.js";
+import { CLAIM_STATES } from "../src/models/LossClaim.js";
 
 // --- fixtures -------------------------------------------------------------------------------
 

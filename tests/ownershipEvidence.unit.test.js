@@ -17,7 +17,7 @@ import {
   validateOwnershipDocumentCategory,
   validateOwnershipReviewReason,
   validateOwnershipUploadId,
-} from "../utils/ownershipEvidence.js";
+} from "../src/utils/ownershipEvidence.js";
 
 // Phase 12 (E12) — pure ownership vocabulary / validation / review-outcome rules.
 // No DB, no Express — these are the invariants the service and routes rely on.

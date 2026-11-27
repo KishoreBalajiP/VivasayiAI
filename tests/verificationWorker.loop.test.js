@@ -14,11 +14,11 @@ vi.hoisted(() => {
   process.env.CLAIM_VERIFICATION_POLICY = "v1.1-safe-ai";
 });
 
-import LossClaim from "../models/LossClaim.js";
-import VerificationJob from "../models/VerificationJob.js";
-import logger from "../utils/logger.js";
-import { enqueue, setExecutor } from "../services/verificationJobs.service.js";
-import { RECONCILE_GRACE_MS, WORKER_STOP_MARGIN_MS, drainDueJobs, handleScheduledWorker, reconcilePlans, runWorkerLoop } from "../services/verificationWorker.service.js";
+import LossClaim from "../src/models/LossClaim.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import logger from "../src/utils/logger.js";
+import { enqueue, setExecutor } from "../src/services/verificationJobs.service.js";
+import { RECONCILE_GRACE_MS, WORKER_STOP_MARGIN_MS, drainDueJobs, handleScheduledWorker, reconcilePlans, runWorkerLoop } from "../src/services/verificationWorker.service.js";
 import { checkWorkerDatabase, isLocalMongoUri, parseWorkerArgs } from "../scripts/worker.js";
 import { startTestDatabase, stopTestDatabase } from "./helpers.js";
 import { createClaim, resetDatabase, seedFarmer, submitClaim, uploadPhoto } from "./fixtures/claimFlow.js";

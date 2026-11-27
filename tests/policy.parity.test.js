@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { resolvePolicy } from "../config/verificationPolicy.js";
-import { evaluateClaimVerification } from "../services/claimVerificationEngine.service.js";
-import { resolveComponents } from "../services/verificationComponents.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
+import { evaluateClaimVerification } from "../src/services/claimVerificationEngine.service.js";
+import { resolveComponents } from "../src/services/verificationComponents.js";
 import {
   GOLDEN_FORMAT,
   GOLDEN_POLICIES,

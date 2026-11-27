@@ -3,7 +3,7 @@ import {
   evaluateClaimVerification,
   OVERLAP_STATUSES,
   VERIFICATION_ENGINE_VERSION,
-} from "../services/claimVerificationEngine.service.js";
+} from "../src/services/claimVerificationEngine.service.js";
 
 // E9-S5 (ADR-019) — Phase 5: Deterministic Claim Verification Engine. PURE unit tests — no
 // database, no network, no AI adapter. Same inputs => same output (`now` injected for

@@ -36,10 +36,10 @@ import { createControlApp, isPublicPath, tokenMatches } from "../scripts/e2e/lib
 import { parseHarnessArgs } from "../scripts/e2e/hermeticBackend.js";
 import { utcEventDate, overLimitGeometry, defaultParcelGeometry } from "../scripts/e2e/lib/seedHelpers.js";
 import { CLAIM_LOSS_VISION_INSTRUCTIONS } from "../src/ai/ClaimLossVisionTemplates.js";
-import { LAND_DOCUMENT_SYSTEM_INSTRUCTIONS } from "../services/landDocumentExamination.service.js";
-import { model } from "../services/chat.service.js";
-import { analyzeClaimImage } from "../services/claimVision.service.js";
-import { classifyProviderError } from "../utils/providerErrors.js";
+import { LAND_DOCUMENT_SYSTEM_INSTRUCTIONS } from "../src/services/landDocumentExamination.service.js";
+import { model } from "../src/services/chat.service.js";
+import { analyzeClaimImage } from "../src/services/claimVision.service.js";
+import { classifyProviderError } from "../src/utils/providerErrors.js";
 import { api, authHeader } from "./helpers.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");

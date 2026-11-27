@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import mongoose from "mongoose";
-import AdminAction from "../models/AdminAction.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import LossClaim from "../models/LossClaim.js";
-import User from "../models/User.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import VerificationJob from "../models/VerificationJob.js";
+import AdminAction from "../src/models/AdminAction.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import LossClaim from "../src/models/LossClaim.js";
+import User from "../src/models/User.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import VerificationJob from "../src/models/VerificationJob.js";
 import { migrate } from "../scripts/migrations/2026-10-verification-components.js";
-import { releaseProcessingSlot } from "../services/claimVerification.service.js";
+import { releaseProcessingSlot } from "../src/services/claimVerification.service.js";
 import { clearTestDatabase, startTestDatabase, stopTestDatabase, squareGeometry } from "./helpers.js";
 
 // The migration brings an existing database up to the new data model. It must be safe to run twice

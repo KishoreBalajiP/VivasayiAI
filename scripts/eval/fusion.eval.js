@@ -3,9 +3,9 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolvePolicy, COMPONENTS } from "../../config/verificationPolicy.js";
-import { evaluateClaimVerification } from "../../services/claimVerificationEngine.service.js";
-import { resolveComponents } from "../../services/verificationComponents.js";
+import { resolvePolicy, COMPONENTS } from "../../src/config/verificationPolicy.js";
+import { evaluateClaimVerification } from "../../src/services/claimVerificationEngine.service.js";
+import { resolveComponents } from "../../src/services/verificationComponents.js";
 import { writeJsonOnce } from "../live/lib/writeOnce.js";
 import { rate } from "./lib/metrics.js";
 

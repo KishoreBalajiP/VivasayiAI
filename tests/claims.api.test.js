@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import FarmProfile from "../models/FarmProfile.js";
-import LossClaim from "../models/LossClaim.js";
-import ClaimEvidence from "../models/ClaimEvidence.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import { calculateParcelAreaAcres } from "../services/parcelGeometry.service.js";
-import { putObject } from "../services/s3.service.js";
+import FarmProfile from "../src/models/FarmProfile.js";
+import LossClaim from "../src/models/LossClaim.js";
+import ClaimEvidence from "../src/models/ClaimEvidence.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import { calculateParcelAreaAcres } from "../src/services/parcelGeometry.service.js";
+import { putObject } from "../src/services/s3.service.js";
 import {
   api,
   authHeader,

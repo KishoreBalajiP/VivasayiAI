@@ -7,25 +7,25 @@ const { mockGenerate, mockSatellite } = vi.hoisted(() => {
   process.env.IMAGE_AI_MODE = "live";
   return { mockGenerate: vi.fn(), mockSatellite: vi.fn() };
 });
-vi.mock("../services/chat.service.js", () => ({
+vi.mock("../src/services/chat.service.js", () => ({
   model: { generate: (...args) => mockGenerate(...args) },
   performRAG: vi.fn().mockResolvedValue({ context: null, sourceCount: 0, sources: [] }),
   generateResponse: vi.fn(),
 }));
 // The real satellite step (VJ-20) runs against a fake provider run: no imagery service is called.
-vi.mock("../services/satelliteVerification.service.js", async (importOriginal) => ({
+vi.mock("../src/services/satelliteVerification.service.js", async (importOriginal) => ({
   ...(await importOriginal()),
   runSatelliteVerificationForClaim: (...args) => mockSatellite(...args),
 }));
 
 import mongoose from "mongoose";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import ClaimEvidence from "../models/ClaimEvidence.js";
-import ImageRecord from "../models/ImageRecord.js";
-import LossClaim from "../models/LossClaim.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import VerificationJob from "../models/VerificationJob.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import ClaimEvidence from "../src/models/ClaimEvidence.js";
+import ImageRecord from "../src/models/ImageRecord.js";
+import LossClaim from "../src/models/LossClaim.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import VerificationJob from "../src/models/VerificationJob.js";
 import {
   AUTO_RECOVERABLE_KINDS,
   ENGINE_MAX_RESCHEDULES,
@@ -41,12 +41,12 @@ import {
   requeueDeadJobs,
   runJob,
   setExecutor,
-} from "../services/verificationJobs.service.js";
-import { drainDueJobs, recoverDeadJobs, releaseStuckProcessingClaims, sweepStaleHolds } from "../services/verificationWorker.service.js";
-import { resolvePolicy } from "../config/verificationPolicy.js";
-import { env } from "../config/env.js";
-import { putObject } from "../services/s3.service.js";
-import { resolveComponents } from "../services/verificationComponents.js";
+} from "../src/services/verificationJobs.service.js";
+import { drainDueJobs, recoverDeadJobs, releaseStuckProcessingClaims, sweepStaleHolds } from "../src/services/verificationWorker.service.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
+import { env } from "../src/config/env.js";
+import { putObject } from "../src/services/s3.service.js";
+import { resolveComponents } from "../src/services/verificationComponents.js";
 import { api, authHeader, clearTestDatabase, seedProfile, squareGeometry, startTestDatabase, stopTestDatabase } from "./helpers.js";
 
 // ADR-021 — durable job queue. Executors are replaced with fakes: this suite is about scheduling,
@@ -634,7 +634,7 @@ describe("verification job queue", () => {
     const first = await attachLandDocument(user, claimId);
     const second = await attachLandDocument(user, claimId);
     await ensureDefaultExecutors();
-    const { DEFAULT_EXECUTORS } = await import("../services/verificationSteps.js");
+    const { DEFAULT_EXECUTORS } = await import("../src/services/verificationSteps.js");
     setExecutor("land_documents", DEFAULT_EXECUTORS.land_documents);
 
     mockGenerate.mockResolvedValueOnce(reply(LAND_RECORD)).mockRejectedValueOnce(providerFailure(429));
@@ -660,7 +660,7 @@ describe("verification job queue", () => {
     const first = await attachLandDocument(user, claimId);
     const second = await attachLandDocument(user, claimId);
     await ensureDefaultExecutors();
-    const { DEFAULT_EXECUTORS } = await import("../services/verificationSteps.js");
+    const { DEFAULT_EXECUTORS } = await import("../src/services/verificationSteps.js");
     setExecutor("land_documents", DEFAULT_EXECUTORS.land_documents);
     const examined = async (id) => Boolean((await VerificationEvidence.findById(id).lean()).result?.aiLandDocumentExamination);
     const defect = () => new TypeError("Cannot read properties of undefined (reading 'text')");
@@ -721,7 +721,7 @@ describe("verification job queue", () => {
     // A satellite provider refusal is tried again an hour later without using an attempt (at most
     // three times), while the engine has long decided.
     await ensureDefaultExecutors();
-    const { DEFAULT_EXECUTORS } = await import("../services/verificationSteps.js");
+    const { DEFAULT_EXECUTORS } = await import("../src/services/verificationSteps.js");
     setExecutor("satellite", DEFAULT_EXECUTORS.satellite);
     mockSatellite.mockResolvedValue({ recorded: true, run: { outcome: "QUOTA_EXCEEDED", evidenceStatus: "UNAVAILABLE" }, rescheduleAt: null });
     const { user, claimId } = await seedSubmittedClaim("sat-transient");
@@ -998,7 +998,7 @@ describe("verification job queue", () => {
     const { user, claimId } = await seedSubmittedClaim("ai-partial");
     await seedPhotos(claimId, 3);
     await ensureDefaultExecutors();
-    const { DEFAULT_EXECUTORS } = await import("../services/verificationSteps.js");
+    const { DEFAULT_EXECUTORS } = await import("../src/services/verificationSteps.js");
     setExecutor("ai_assessment", DEFAULT_EXECUTORS.ai_assessment);
     mockGenerate.mockImplementation(async () => {
       await sleep(2000);
@@ -1069,9 +1069,9 @@ describe("verification job queue", () => {
 
 describe("default executors", () => {
   it("VJ-13: the steps module provides a real executor for every job step", async () => {
-    const { ensureDefaultExecutors } = await import("../services/verificationJobs.service.js");
-    const { PROVIDED_STEPS } = await import("../services/verificationSteps.js");
-    const { JOB_STEPS } = await import("../models/VerificationJob.js");
+    const { ensureDefaultExecutors } = await import("../src/services/verificationJobs.service.js");
+    const { PROVIDED_STEPS } = await import("../src/services/verificationSteps.js");
+    const { JOB_STEPS } = await import("../src/models/VerificationJob.js");
     await ensureDefaultExecutors();
     // Without these the queue would fail every step with "no executor" in production.
     expect([...PROVIDED_STEPS].sort()).toEqual([...JOB_STEPS].sort());

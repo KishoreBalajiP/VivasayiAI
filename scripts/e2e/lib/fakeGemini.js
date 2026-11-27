@@ -203,7 +203,7 @@ export const installFakeGemini = (model, fake) => {
 export const loadPromptConstants = async () => {
   const [{ CLAIM_LOSS_VISION_INSTRUCTIONS }, { LAND_DOCUMENT_SYSTEM_INSTRUCTIONS }] = await Promise.all([
     import("../../../src/ai/ClaimLossVisionTemplates.js"),
-    import("../../../services/landDocumentExamination.service.js"),
+    import("../../../src/services/landDocumentExamination.service.js"),
   ]);
   return { claimVision: CLAIM_LOSS_VISION_INSTRUCTIONS, landDocument: LAND_DOCUMENT_SYSTEM_INSTRUCTIONS };
 };

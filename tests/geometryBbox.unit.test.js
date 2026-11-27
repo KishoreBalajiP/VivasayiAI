@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bboxesIntersect, geometryBbox } from "../utils/geometryBbox.js";
+import { bboxesIntersect, geometryBbox } from "../src/utils/geometryBbox.js";
 
 describe("geometryBbox", () => {
   const square = (origin = [0, 0], size = 1) => ({

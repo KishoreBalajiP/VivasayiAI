@@ -1,16 +1,16 @@
 import { expect } from "vitest";
-import LossClaim from "../../models/LossClaim.js";
-import ClaimEvidence from "../../models/ClaimEvidence.js";
-import ClaimAssessment from "../../models/ClaimAssessment.js";
-import ClaimAudit from "../../models/ClaimAudit.js";
-import ImageRecord from "../../models/ImageRecord.js";
-import VerificationEvidence from "../../models/VerificationEvidence.js";
-import VerificationJob from "../../models/VerificationJob.js";
-import AdminAction from "../../models/AdminAction.js";
-import Appeal from "../../models/Appeal.js";
-import { putObject } from "../../services/s3.service.js";
-import { drain, setExecutor } from "../../services/verificationJobs.service.js";
-import { recordEvidenceRun } from "../../services/verificationEvidence.service.js";
+import LossClaim from "../../src/models/LossClaim.js";
+import ClaimEvidence from "../../src/models/ClaimEvidence.js";
+import ClaimAssessment from "../../src/models/ClaimAssessment.js";
+import ClaimAudit from "../../src/models/ClaimAudit.js";
+import ImageRecord from "../../src/models/ImageRecord.js";
+import VerificationEvidence from "../../src/models/VerificationEvidence.js";
+import VerificationJob from "../../src/models/VerificationJob.js";
+import AdminAction from "../../src/models/AdminAction.js";
+import Appeal from "../../src/models/Appeal.js";
+import { putObject } from "../../src/services/s3.service.js";
+import { drain, setExecutor } from "../../src/services/verificationJobs.service.js";
+import { recordEvidenceRun } from "../../src/services/verificationEvidence.service.js";
 import { api, authHeader, clearTestDatabase, seedProfile, squareGeometry } from "../helpers.js";
 
 // Shared API-level claim flow for the ADR-022 suites (progress, leak fix, verify, authz, decision

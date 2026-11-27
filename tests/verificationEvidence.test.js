@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import mongoose from "mongoose";
-import LossClaim from "../models/LossClaim.js";
-import ClaimEvidence from "../models/ClaimEvidence.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import * as service from "../services/verificationEvidence.service.js";
-import { evaluateClaimVerification } from "../services/claimVerificationEngine.service.js";
-import { EVIDENCE_SOURCES, EVIDENCE_STATUSES } from "../utils/verificationEvidence.js";
+import LossClaim from "../src/models/LossClaim.js";
+import ClaimEvidence from "../src/models/ClaimEvidence.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import * as service from "../src/services/verificationEvidence.service.js";
+import { evaluateClaimVerification } from "../src/services/claimVerificationEngine.service.js";
+import { EVIDENCE_SOURCES, EVIDENCE_STATUSES } from "../src/utils/verificationEvidence.js";
 import { startTestDatabase, stopTestDatabase } from "./helpers.js";
 
 // Phase 11 (E11-S11) — Mongo-backed service behaviours for the Verification Evidence Foundation:

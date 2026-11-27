@@ -14,19 +14,19 @@ vi.mock("chromadb", () => ({ CloudClient: class { getCollection(...a) { return m
 vi.mock("@langchain/cohere", () => ({ CohereEmbeddings: class { embedQuery(...a) { return mocks.embedQuery(...a); } } }));
 vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class { generate(...a) { return mocks.generate(...a); } } }));
 
-import LossClaim from "../models/LossClaim.js";
-import ClaimEvidence from "../models/ClaimEvidence.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import AdminAction from "../models/AdminAction.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import VerificationJob from "../models/VerificationJob.js";
-import { putObject } from "../services/s3.service.js";
-import { drain, enqueue, ensureDefaultExecutors, setExecutor } from "../services/verificationJobs.service.js";
-import { requestReevaluation } from "../services/verificationWorker.service.js";
-import { verifyClaim } from "../services/claimVerification.service.js";
-import { overrideClaim } from "../services/admin.service.js";
-import { env } from "../config/env.js";
+import LossClaim from "../src/models/LossClaim.js";
+import ClaimEvidence from "../src/models/ClaimEvidence.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import AdminAction from "../src/models/AdminAction.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import { putObject } from "../src/services/s3.service.js";
+import { drain, enqueue, ensureDefaultExecutors, setExecutor } from "../src/services/verificationJobs.service.js";
+import { requestReevaluation } from "../src/services/verificationWorker.service.js";
+import { verifyClaim } from "../src/services/claimVerification.service.js";
+import { overrideClaim } from "../src/services/admin.service.js";
+import { env } from "../src/config/env.js";
 import {
   adminHeader,
   api,

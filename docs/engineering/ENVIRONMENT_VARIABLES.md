@@ -9,12 +9,12 @@ How to read the tables:
 - **Read:** `boot` = read once when the module is imported (a change needs a restart); `call` = read on every use.
 
 Two parsing rules apply to many keys:
-- Numeric keys parsed as `Number(value) || default` **cannot be set to 0**: `0` falls back to the default. This applies to every numeric key in `config/env.js` and to the `CLAIM_ASSESSMENT_*`, `LAND_RECORD_TIMEOUT_MS`, `GEMINI_TIMEOUT_MS` and `WORKER_MAX_JOBS` keys.
+- Numeric keys parsed as `Number(value) || default` **cannot be set to 0**: `0` falls back to the default. This applies to every numeric key in `src/config/env.js` and to the `CLAIM_ASSESSMENT_*`, `LAND_RECORD_TIMEOUT_MS`, `GEMINI_TIMEOUT_MS` and `WORKER_MAX_JOBS` keys.
 - Boolean keys compare the lower-cased string with `"true"`: anything else is false. `CLAIM_VERIFICATION_DRAIN_ON_READ` and `CLAIM_AUTOMATED_VERIFICATION_ENABLED` default to true when unset.
 
 ## 1. Required at boot
 
-`validateEnv(SERVER_REQUIRED)` in `index.js` refuses to start the API without these (`config/env.js:41`). The worker CLI requires `MONGO_URI`, the four chat keys and `COHERE_API_KEY` (`scripts/worker.js:105`).
+`validateEnv(SERVER_REQUIRED)` in `index.js` refuses to start the API without these (`src/config/env.js:41`). The worker CLI requires `MONGO_URI`, the four chat keys and `COHERE_API_KEY` (`scripts/worker.js:105`).
 
 | Variable | Purpose | Scope | Secret |
 |---|---|---|---|
@@ -25,9 +25,9 @@ Two parsing rules apply to many keys:
 | `CHROMA_DATABASE` | Chroma Cloud database | prod | no |
 | `SESSION_JWT_SECRET` | HS256 secret for backend session tokens; also signs dev-receiver URLs | prod | yes |
 
-## 2. Application settings (`config/env.js`, read at boot)
+## 2. Application settings (`src/config/env.js`, read at boot)
 
-All of these are read once into the frozen `env` object when `config/env.js` is imported. `config/env.js` also loads `.env` from the repo root unless `VIVASAYI_SKIP_DOTENV=1`.
+All of these are read once into the frozen `env` object when `src/config/env.js` is imported. `src/config/env.js` also loads `.env` from the repo root unless `VIVASAYI_SKIP_DOTENV=1`.
 
 ### Server, auth and AI
 
@@ -104,26 +104,26 @@ All rate-limit keys are scope `prod`, not secret.
 
 | Variable | Default | Scope | Secret | Where |
 |---|---|---|---|---|
-| `VERIFICATION_LEASE_MS` | 60 000 | prod | no | `services/verificationJobs.service.js:158` |
+| `VERIFICATION_LEASE_MS` | 60 000 | prod | no | `src/services/verificationJobs.service.js:158` |
 | `VERIFICATION_HEARTBEAT_MS` | lease / 3 (capped at lease / 2) | prod | no | line 163 |
 | `VERIFICATION_RETRY_SCHEDULE_MS` | `60000,300000,900000,3600000,3600000,10800000` | prod | no | line 164 (CSV) |
 | `VERIFICATION_MAX_ATTEMPTS` | `ai_assessment` 7, `land_documents` 7, others 5 | prod | no | line 165 (JSON object) |
 | `VERIFICATION_DEAD_RECOVERY_AFTER_MS` | 21 600 000 (6 h) | prod | no | line 166 |
-| `CLAIM_ASSESSMENT_PER_IMAGE_TIMEOUT_MS` | 25 000 | prod | no | `services/claimAssessment.service.js:170` |
+| `CLAIM_ASSESSMENT_PER_IMAGE_TIMEOUT_MS` | 25 000 | prod | no | `src/services/claimAssessment.service.js:170` |
 | `CLAIM_ASSESSMENT_STALE_MS` | 600 000 | prod | no | line 171; legacy `processing` rows without a slot lease |
 | `CLAIM_ASSESSMENT_TIMEOUT_MS` | 25 000 | prod | no | line 355; the in-request budget |
-| `GEMINI_TIMEOUT_MS` | 25 000 | prod | no | `utils/aiTimeout.js:22` (a snapshot is also taken at import for logs) |
-| `LAND_RECORD_MODE` | `live` | prod, test | no | `services/officialLandRecord.service.js:14`; `mock` is refused in production |
+| `GEMINI_TIMEOUT_MS` | 25 000 | prod | no | `src/utils/aiTimeout.js:22` (a snapshot is also taken at import for logs) |
+| `LAND_RECORD_MODE` | `live` | prod, test | no | `src/services/officialLandRecord.service.js:14`; `mock` is refused in production |
 | `LAND_RECORD_PROVIDER_URL` | none | prod | no | No authorised provider exists; unset gives `unavailable` |
 | `LAND_RECORD_API_KEY` | none | prod | yes | |
 | `LAND_RECORD_TIMEOUT_MS` | 8000 | prod | no | |
-| `RAG_COLLECTION` | `farming-documents` | prod, dev | no | `config/ragConfig.js:18`; the production chat collection |
-| `RAG_MAX_ROWS_PER_FILE` | 0 (no cap) | dev | no | `config/ragConfig.js:25`; ingestion only |
-| `WORKER_MAX_JOBS` | 25 | prod, dev | no | Lambda handler (`services/verificationWorker.service.js:269`) and `scripts/worker.js` |
+| `RAG_COLLECTION` | `farming-documents` | prod, dev | no | `src/config/ragConfig.js:18`; the production chat collection |
+| `RAG_MAX_ROWS_PER_FILE` | 0 (no cap) | dev | no | `src/config/ragConfig.js:25`; ingestion only |
+| `WORKER_MAX_JOBS` | 25 | prod, dev | no | Lambda handler (`src/services/verificationWorker.service.js:269`) and `scripts/worker.js` |
 
 ### Satellite (`resolveSatelliteConfig`, read on every run)
 
-`services/satellite/config.js:92`. Each key has a `SATELLITE_POC_*` alias from the proof of concept (in parentheses), read only when the main key is unset.
+`src/services/satellite/config.js:92`. Each key has a `SATELLITE_POC_*` alias from the proof of concept (in parentheses), read only when the main key is unset.
 
 | Variable | Default | Scope | Secret | Notes |
 |---|---|---|---|---|
@@ -142,17 +142,17 @@ All rate-limit keys are scope `prod`, not secret.
 | `SATELLITE_TOKEN_URL` (`SATELLITE_POC_TOKEN_URL`) | CDSE identity token endpoint | prod | no | |
 | `SATELLITE_STATISTICS_URL` (`SATELLITE_POC_STATISTICS_URL`) | `https://sh.dataspace.copernicus.eu/api/v1/statistics` | prod | no | |
 
-`poc/satellite/config.js` (the historical proof of concept, not used by the app) also reads `SATELLITE_POC_ALLOW_PUBLIC_FALLBACK` and `SATELLITE_POC_FALLBACK_STAC_URL`.
+`src/poc/satellite/config.js` (the historical proof of concept, not used by the app) also reads `SATELLITE_POC_ALLOW_PUBLIC_FALLBACK` and `SATELLITE_POC_FALLBACK_STAC_URL`.
 
-## 4. Read at module load outside `config/env.js`
+## 4. Read at module load outside `src/config/env.js`
 
 | Variable | Default | Scope | Where |
 |---|---|---|---|
-| `VIVASAYI_SKIP_DOTENV` | unset (`.env` is loaded) | dev, test | `config/env.js:12`. `1` keeps `.env` out of the process. Set by `vitest.config.js`, the e2e harness and the acceptance runner |
-| `NODE_ENV` | `development` for the logger | prod | `utils/logger.js:48` (boot); also read on each call by `assertProductionSafety` and `isDevStorageReceiverEnabled` |
-| `LOG_LEVEL` | `info` in production, `debug` otherwise | prod, dev | `utils/logger.js:54` |
-| `AWS_LAMBDA_FUNCTION_NAME` | set by AWS Lambda | prod | `index.js:22` (no `listen` on Lambda), `utils/logger.js:55`, and per call in the production guards. Never set it by hand |
-| `AI_MAX_RETRIES` | 1 | prod | `utils/aiTimeout.js:71`, used when `services/chat.service.js` builds the shared model at import |
+| `VIVASAYI_SKIP_DOTENV` | unset (`.env` is loaded) | dev, test | `src/config/env.js:12`. `1` keeps `.env` out of the process. Set by `vitest.config.js`, the e2e harness and the acceptance runner |
+| `NODE_ENV` | `development` for the logger | prod | `src/utils/logger.js:48` (boot); also read on each call by `assertProductionSafety` and `isDevStorageReceiverEnabled` |
+| `LOG_LEVEL` | `info` in production, `debug` otherwise | prod, dev | `src/utils/logger.js:54` |
+| `AWS_LAMBDA_FUNCTION_NAME` | set by AWS Lambda | prod | `index.js:22` (no `listen` on Lambda), `src/utils/logger.js:55`, and per call in the production guards. Never set it by hand |
+| `AI_MAX_RETRIES` | 1 | prod | `src/utils/aiTimeout.js:71`, used when `src/services/chat.service.js` builds the shared model at import |
 | `MAX_OUTPUT_TOKENS` | 2048 | prod | `src/ai/AIConfig.js` |
 | `CHAT_HISTORY_MESSAGES` | 6 | prod | `src/ai/AIConfig.js` |
 | `MAX_INPUT_TOKENS` | 8192 | prod | `src/ai/AIConfig.js` |
@@ -162,7 +162,7 @@ All rate-limit keys are scope `prod`, not secret.
 
 ## 5. Dev and test seams (refused in production)
 
-`assertProductionSafety()` (`config/env.js:248`, called by `index.js` after `validateEnv` and by `scripts/worker.js`) stops the process when `NODE_ENV=production` or `AWS_LAMBDA_FUNCTION_NAME` is set and any of these is active (ADR-024). Names only are reported, never values.
+`assertProductionSafety()` (`src/config/env.js:248`, called by `index.js` after `validateEnv` and by `scripts/worker.js`) stops the process when `NODE_ENV=production` or `AWS_LAMBDA_FUNCTION_NAME` is set and any of these is active (ADR-024). Names only are reported, never values.
 
 | Variable | Default | Refused in production when | Read |
 |---|---|---|---|
@@ -191,7 +191,7 @@ Related test-only selectors, read on every call: `LAND_RECORD_MOCK_OUTCOME` (def
 | Variable | Default | Scope | Secret | Used by |
 |---|---|---|---|---|
 | `MIGRATION_ALLOW_REMOTE_APPLY` | unset | dev | no | `scripts/migrations/2026-10-verification-automation.js`: `--apply` against any database that is not on this machine (Atlas or a remote `mongodb://` host) needs `true` (lines 39-44). `scripts/migrations/2026-10-verification-components.js` needs it for any write (without `--dry-run`) to such a database. Both guards were tightened on 2026-10-17 after audit B (B-D1, B-D2) |
-| `RAG_INGEST_PREFIX` | `""` | dev | no | `rag/ingest.js`: only ingest keys under this prefix |
+| `RAG_INGEST_PREFIX` | `""` | dev | no | `src/rag/ingest.js`: only ingest keys under this prefix |
 | `E2E_CONTROL_TOKEN` | random per run | test | yes | `scripts/e2e/hermeticBackend.js`: bearer token of the control server (at least 16 characters if set) |
 | `E2E_SESSION_JWT_SECRET` | random per run | test | yes | harness session secret (at least 32 characters if set) |
 | `E2E_MONGO_URI` | unset | test | no | `--mongo=local`; must be a loopback URI |
@@ -231,4 +231,4 @@ grep -rnoE "process\.env(\.[A-Z_][A-Z0-9_]*|\[\"[A-Z_][A-Z0-9_]*\"\])" --include
 grep -rnoE "\b(env|source|environment)\.[A-Z][A-Z0-9_]{3,}" --include='*.js' --exclude-dir=node_modules --exclude-dir=tests . | sort -u
 ```
 
-`services/satellite/config.js` reads its keys through `pickEnv(env, [...names])`; read that file directly.
+`src/services/satellite/config.js` reads its keys through `pickEnv(env, [...names])`; read that file directly.

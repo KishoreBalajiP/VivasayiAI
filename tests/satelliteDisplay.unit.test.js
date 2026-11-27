@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildSatelliteDisplay, satelliteRowDisplay } from "../services/claimProgress.js";
-import { resolvePolicy } from "../config/verificationPolicy.js";
-import { buildClaimWindows } from "../services/satelliteVerification.service.js";
+import { buildSatelliteDisplay, satelliteRowDisplay } from "../src/services/claimProgress.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
+import { buildClaimWindows } from "../src/services/satelliteVerification.service.js";
 
 // ADR-022 (plan A6) — the farmer's satellite status, one case per row of the truth table (first match
 // wins). Satellite is SUPPORTING evidence only (D1): it is never `passed` unless an analysis actually

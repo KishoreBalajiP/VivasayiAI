@@ -16,19 +16,19 @@ vi.mock("chromadb", () => ({ CloudClient: class { getCollection(...a) { return m
 vi.mock("@langchain/cohere", () => ({ CohereEmbeddings: class { embedQuery(...a) { return mocks.embedQuery(...a); } } }));
 vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class { generate(...a) { return mocks.generate(...a); } } }));
 
-import LossClaim from "../models/LossClaim.js";
-import ClaimEvidence from "../models/ClaimEvidence.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import ImageRecord from "../models/ImageRecord.js";
-import VerificationEvidence from "../models/VerificationEvidence.js";
-import VerificationJob from "../models/VerificationJob.js";
-import { putObject } from "../services/s3.service.js";
-import { claimNext, drain, enqueue, ensureDefaultExecutors, ensurePlan, runJob, setExecutor } from "../services/verificationJobs.service.js";
-import { PLAN_FAILED_MESSAGE } from "../services/claimVerificationPipeline.service.js";
-import { computeEvidenceVersion } from "../services/claimAssessment.service.js";
-import { verifyClaim } from "../services/claimVerification.service.js";
-import { env } from "../config/env.js";
+import LossClaim from "../src/models/LossClaim.js";
+import ClaimEvidence from "../src/models/ClaimEvidence.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import ImageRecord from "../src/models/ImageRecord.js";
+import VerificationEvidence from "../src/models/VerificationEvidence.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import { putObject } from "../src/services/s3.service.js";
+import { claimNext, drain, enqueue, ensureDefaultExecutors, ensurePlan, runJob, setExecutor } from "../src/services/verificationJobs.service.js";
+import { PLAN_FAILED_MESSAGE } from "../src/services/claimVerificationPipeline.service.js";
+import { computeEvidenceVersion } from "../src/services/claimAssessment.service.js";
+import { verifyClaim } from "../src/services/claimVerification.service.js";
+import { env } from "../src/config/env.js";
 import { api, authHeader, clearTestDatabase, seedProfile, squareGeometry, startTestDatabase, stopTestDatabase } from "./helpers.js";
 
 const PNG = Buffer.from(
@@ -412,7 +412,7 @@ describe("durable, idempotent enqueue (ADR-022)", () => {
 
   it("EQ-7b: a land document attached while the document check is running makes that job run once more — both documents are examined, with no second job and no extra attempt", async () => {
     await ensureDefaultExecutors();
-    const { DEFAULT_EXECUTORS } = await import("../services/verificationSteps.js");
+    const { DEFAULT_EXECUTORS } = await import("../src/services/verificationSteps.js");
     setExecutor("land_documents", DEFAULT_EXECUTORS.land_documents);
     try {
       const { user, claimId } = await seedDraft("eq7b");

@@ -55,10 +55,10 @@ const mongoose = (await import("mongoose")).default;
 await mongoose.connect(mongo.getUri(), { dbName: "vivasayi-acceptance" });
 await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 const app = (await import("../../app.js")).default;
-const { signAccessToken } = await import("../../utils/token.js");
-const { putObject } = await import("../../services/s3.service.js");
-const ClaimEvidence = (await import("../../models/ClaimEvidence.js")).default;
-const ImageRecord = (await import("../../models/ImageRecord.js")).default;
+const { signAccessToken } = await import("../../src/utils/token.js");
+const { putObject } = await import("../../src/services/s3.service.js");
+const ClaimEvidence = (await import("../../src/models/ClaimEvidence.js")).default;
+const ImageRecord = (await import("../../src/models/ImageRecord.js")).default;
 await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 
 const server = http.createServer(app);

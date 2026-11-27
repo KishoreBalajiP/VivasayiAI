@@ -11,8 +11,8 @@
 // WebGL); what is verified is everything downstream of the polygon the farmer draws.
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { calculateParcelAreaAcres } from "../services/parcelGeometry.service.js";
-import { buildSpatialContext } from "../services/claimSpatial.service.js";
+import { calculateParcelAreaAcres } from "../src/services/parcelGeometry.service.js";
+import { buildSpatialContext } from "../src/services/claimSpatial.service.js";
 import {
   api,
   authHeader,

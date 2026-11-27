@@ -6,17 +6,17 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
-import { CHUNKERS, cropFromFilename, parseCsv, tableToChunks } from "../rag/ingestHelpers.js";
-import { assertNoMixedChunkers, chunkFile, parseIngestArgs, writeChromaCloud } from "../rag/ingest.js";
-import { loadLocalIndex, rankBySquaredL2, writeLocalIndex } from "../rag/localIndex.js";
-import { BASELINE60_MAX_ROWS, buildLocalIndex, createReadOnlyS3, isForbiddenKey, loadAllowList, parseBuildArgs } from "../rag/buildLocalIndex.js";
+import { CHUNKERS, cropFromFilename, parseCsv, tableToChunks } from "../src/rag/ingestHelpers.js";
+import { assertNoMixedChunkers, chunkFile, parseIngestArgs, writeChromaCloud } from "../src/rag/ingest.js";
+import { loadLocalIndex, rankBySquaredL2, writeLocalIndex } from "../src/rag/localIndex.js";
+import { BASELINE60_MAX_ROWS, buildLocalIndex, createReadOnlyS3, isForbiddenKey, loadAllowList, parseBuildArgs } from "../src/rag/buildLocalIndex.js";
 import { legacyChunks, legacyTextFromCsv } from "../scripts/live/lib/legacyChunker.e9b779d.js";
 import { labelHits, QUERIES } from "../scripts/live/lib/ragEvalSpec.js";
 import { ResultExistsError, runLabelProblem, writeResultOnce } from "../scripts/live/lib/writeOnce.js";
 import { readOnlyCollection } from "../scripts/live/ragSnapshotProd.js";
 import { readProvenance } from "../scripts/live/verifyRagSpec.js";
-import { DEFAULT_RAG_COLLECTION, ragCollectionName, ragMaxRowsPerFile } from "../config/ragConfig.js";
-import { districtReference } from "../config/districts.js";
+import { DEFAULT_RAG_COLLECTION, ragCollectionName, ragMaxRowsPerFile } from "../src/config/ragConfig.js";
+import { districtReference } from "../src/config/districts.js";
 
 // RAG table chunker, legacy chunker, local index, S3 guard and write-once (plan A10).
 // Fixtures in tests/fixtures/rag/ are synthetic: their headers follow the real knowledge files, the
@@ -424,12 +424,12 @@ describe("read-only S3 and production-write guards", () => {
 
   it("RC-12: no RAG build or evaluation file makes a Chroma or S3 write call outside the gated cloud target in rag/ingest.js", () => {
     const files = [
-      ...readdirSync(join(root, "rag")).filter((f) => f.endsWith(".js")).map((f) => `rag/${f}`),
+      ...readdirSync(join(root, "src", "rag")).filter((f) => f.endsWith(".js")).map((f) => `src/rag/${f}`),
       ...readdirSync(join(root, "scripts", "live")).filter((f) => /^(rag\w*(\.live)?|verifyRagSpec)\.js$/.test(f)).map((f) => `scripts/live/${f}`),
       "scripts/live/lib/ragEvalSpec.js",
       "scripts/live/lib/legacyChunker.e9b779d.js",
     ];
-    for (const rel of ["rag/buildLocalIndex.js", "rag/localIndex.js", "rag/ingest.js", "scripts/live/ragRetrieval.live.js", "scripts/live/ragEmbedQueries.js", "scripts/live/ragSnapshotProd.js", "scripts/live/ragParity.js", "scripts/live/ragCompare.js"]) {
+    for (const rel of ["src/rag/buildLocalIndex.js", "src/rag/localIndex.js", "src/rag/ingest.js", "scripts/live/ragRetrieval.live.js", "scripts/live/ragEmbedQueries.js", "scripts/live/ragSnapshotProd.js", "scripts/live/ragParity.js", "scripts/live/ragCompare.js"]) {
       expect(files).toContain(rel);
     }
     // The scanner itself finds what it must.
@@ -437,7 +437,7 @@ describe("read-only S3 and production-write guards", () => {
 
     for (const rel of files) {
       let code = codeOf(rel);
-      if (rel === "rag/ingest.js") {
+      if (rel === "src/rag/ingest.js") {
         // The import line names ListObjectsV2Command for listAllObjects.
         code = code.replace(/^import \{[^}]*\} from "@aws-sdk\/client-s3";$/m, (line) => {
           expect(writeCalls(line)).toEqual(["ListObjectsV2Command"]);
@@ -454,7 +454,7 @@ describe("read-only S3 and production-write guards", () => {
       expect(writeCalls(code), rel).toEqual([]);
     }
     // The evaluation builder reads by key and never lists the bucket.
-    expect(codeOf("rag/buildLocalIndex.js")).not.toMatch(/listAllObjects/);
+    expect(codeOf("src/rag/buildLocalIndex.js")).not.toMatch(/listAllObjects/);
   });
 
   it("RC-12: the production snapshot's collection handle passes only count() and get()", async () => {
@@ -662,7 +662,7 @@ describe("write-once", () => {
     }
     expect(existsSync(out)).toBe(false);
     // The chat service's connection log names the collection it actually opened (RAG_COLLECTION).
-    const chat = codeOf("services/chat.service.js");
+    const chat = codeOf("src/services/chat.service.js");
     expect(chat).toMatch(/const name = \(await import\("\.\.\/config\/ragConfig\.js"\)\)\.ragCollectionName\(\);/);
     expect(chat).toMatch(/getCollection\(\{ name \}\)/);
     expect(chat).toMatch(/logger\.info\(\{ collection: name \}, `Connected to ChromaDB collection: \$\{name\}`\)/);

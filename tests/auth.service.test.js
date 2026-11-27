@@ -12,16 +12,16 @@ const SECRET = vi.hoisted(() => {
 vi.mock("axios", () => ({
   default: { post: vi.fn(), get: vi.fn(), create: vi.fn(() => ({ post: vi.fn(), get: vi.fn() })) },
 }));
-vi.mock("../utils/token.js", async (importOriginal) => ({
+vi.mock("../src/utils/token.js", async (importOriginal) => ({
   ...(await importOriginal()),
   verifyToken: vi.fn(),
 }));
 
 import axios from "axios";
-import User from "../models/User.js";
-import logger from "../utils/logger.js";
-import { verifyToken, verifyAccessToken } from "../utils/token.js";
-import { googleSignIn } from "../services/auth.service.js";
+import User from "../src/models/User.js";
+import logger from "../src/utils/logger.js";
+import { verifyToken, verifyAccessToken } from "../src/utils/token.js";
+import { googleSignIn } from "../src/services/auth.service.js";
 import { startTestDatabase, stopTestDatabase } from "./helpers.js";
 
 // E1-S2/E1-S3 login. Regressions covered:

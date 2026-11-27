@@ -1,14 +1,14 @@
 import mongoose from "mongoose";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import LossClaim from "../models/LossClaim.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import AdminAction from "../models/AdminAction.js";
-import Appeal from "../models/Appeal.js";
-import ClaimEvidence from "../models/ClaimEvidence.js";
-import FarmProfile from "../models/FarmProfile.js";
-import User from "../models/User.js";
-import { putObject } from "../services/s3.service.js";
+import LossClaim from "../src/models/LossClaim.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import AdminAction from "../src/models/AdminAction.js";
+import Appeal from "../src/models/Appeal.js";
+import ClaimEvidence from "../src/models/ClaimEvidence.js";
+import FarmProfile from "../src/models/FarmProfile.js";
+import User from "../src/models/User.js";
+import { putObject } from "../src/services/s3.service.js";
 import {
   api,
   authHeader,

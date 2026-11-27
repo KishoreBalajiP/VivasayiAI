@@ -91,13 +91,13 @@ export const writeLocalIndex = async (dir, { chunks, vectors, manifest = {} }) =
   }
   if (chunks.length === 0) throw new Error("writeLocalIndex refuses an empty index");
   if (existsSync(dir) && readdirSync(dir).length > 0) {
-    const { ResultExistsError } = await import("../scripts/live/lib/writeOnce.js");
+    const { ResultExistsError } = await import("../../scripts/live/lib/writeOnce.js");
     throw new ResultExistsError(dir);
   }
   const ids = chunks.map((chunk) => chunk.id);
   if (new Set(ids).size !== ids.length) throw new Error("writeLocalIndex found duplicate chunk ids");
   const dimension = vectors[0].length;
-  const { writeResultOnce } = await import("../scripts/live/lib/writeOnce.js");
+  const { writeResultOnce } = await import("../../scripts/live/lib/writeOnce.js");
 
   const chunksText = chunks.map((chunk) => JSON.stringify({ id: chunk.id, document: chunk.text, metadata: chunk.metadata || {} })).join("\n") + "\n";
   const embeddings = encodeEmbeddings(vectors, dimension);

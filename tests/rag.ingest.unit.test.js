@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chunkId, csvToText, parseCsv, shouldIngestKey } from "../rag/ingestHelpers.js";
+import { chunkId, csvToText, parseCsv, shouldIngestKey } from "../src/rag/ingestHelpers.js";
 
 describe("ingestion key filter", () => {
   const opts = { uploadPrefix: "uploads" };

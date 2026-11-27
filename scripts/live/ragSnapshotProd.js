@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isolateSharedInfrastructure, redact, gitInfo } from "./lib/liveCommon.js";
 import { writeResultOnce } from "./lib/writeOnce.js";
-import { ragCollectionName } from "../../config/ragConfig.js";
+import { ragCollectionName } from "../../src/config/ragConfig.js";
 
 // Read-only snapshot of the production Chroma collection into the local index format (plan A10,
 // parity check). Owner-gated: it does nothing without --allow-prod-read. The collection handle is
@@ -53,9 +53,9 @@ if (isMain) {
   const outDir = join(root, ".rag-local", "indexes", tag);
   if (existsSync(outDir) && readdirSync(outDir).length > 0) fail(`Refusing to overwrite existing index: ${outDir}`, 2);
 
-  const { env } = await import("../../config/env.js");
+  const { env } = await import("../../src/config/env.js");
   const AIConfig = (await import("../../src/ai/AIConfig.js")).default;
-  const { writeLocalIndex } = await import("../../rag/localIndex.js");
+  const { writeLocalIndex } = await import("../../src/rag/localIndex.js");
   const { CloudClient } = await import("chromadb");
   const name = arg("collection") ? ragCollectionName(arg("collection")) : ragCollectionName();
 

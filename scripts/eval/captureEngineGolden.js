@@ -258,10 +258,10 @@ export const loadGoldenFixture = (path = GOLDEN_FIXTURE_PATH) => JSON.parse(read
 // ---------------------------------------------------------------------------------------------
 
 const SOURCE_FILES = [
-  "services/claimVerificationEngine.service.js",
-  "services/verificationComponents.js",
-  "config/verificationPolicy.js",
-  "config/claimantEvidence.js",
+  "src/services/claimVerificationEngine.service.js",
+  "src/services/verificationComponents.js",
+  "src/config/verificationPolicy.js",
+  "src/config/claimantEvidence.js",
 ];
 
 const git = (args) => {
@@ -275,9 +275,9 @@ const git = (args) => {
 const fileSha = (text) => (text === null ? null : createHash("sha256").update(text).digest("hex"));
 
 export const captureGolden = async () => {
-  const { resolvePolicy } = await import("../../config/verificationPolicy.js");
-  const engine = await import("../../services/claimVerificationEngine.service.js");
-  const { resolveComponents } = await import("../../services/verificationComponents.js");
+  const { resolvePolicy } = await import("../../src/config/verificationPolicy.js");
+  const engine = await import("../../src/services/claimVerificationEngine.service.js");
+  const { resolveComponents } = await import("../../src/services/verificationComponents.js");
 
   const scenarios = buildGoldenScenarios();
   const decisions = {};

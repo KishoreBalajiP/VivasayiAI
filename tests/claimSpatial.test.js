@@ -6,7 +6,7 @@ import {
   computeNonOverlappingGeometry,
   buildSpatialContext,
   CLAIM_SPATIAL_ENGINE_VERSION,
-} from "../services/claimSpatial.service.js";
+} from "../src/services/claimSpatial.service.js";
 
 // Test geometries (small square ~0.009 deg = ~1km at equator, area ~0.5 acres)
 const squareGeometry = (size = 0.009) => ({

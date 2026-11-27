@@ -12,7 +12,7 @@ import {
   CLAIM_LOSS_CONFIDENCE_LEVELS,
   CLAIM_LOSS_IMAGE_QUALITY_LEVELS,
   CLAIM_LOSS_PROHIBITED_MARKERS,
-} from "../src/ai/ClaimLossVisionTemplates.js";
+} from "../ai/ClaimLossVisionTemplates.js";
 
 // E9-S4 (ADR-019): claim-loss evidence assessment — single multimodal Gemini call against ONE
 // normalized evidence image. Reuses the SAME model instance as text chat and the image

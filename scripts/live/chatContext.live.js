@@ -42,17 +42,17 @@ await mongoose.connect(mongo.getUri(), { dbName: "live-chat-eval" });
 
 const { HumanMessage, SystemMessage } = await import("@langchain/core/messages");
 const { ChatGoogleGenerativeAI } = await import("@langchain/google-genai");
-const District = (await import("../../models/District.js")).default;
-const FarmProfile = (await import("../../models/FarmProfile.js")).default;
-const { districtReference } = await import("../../config/districts.js");
-const chat = await import("../../services/chat.service.js");
-const { assembleContext, renderContextBlock } = await import("../../services/context.service.js");
+const District = (await import("../../src/models/District.js")).default;
+const FarmProfile = (await import("../../src/models/FarmProfile.js")).default;
+const { districtReference } = await import("../../src/config/districts.js");
+const chat = await import("../../src/services/chat.service.js");
+const { assembleContext, renderContextBlock } = await import("../../src/services/context.service.js");
 const { buildPrompt, buildFallbackPrompt } = await import("../../src/ai/PromptBuilder.js");
 const { selectTemplate } = await import("../../src/ai/PromptTemplates.js");
 const { cleanupResponse } = await import("../../src/ai/ResponseCleanup.js");
 const { classifyIntent } = await import("../../src/ai/Intent.js");
 const AIConfig = (await import("../../src/ai/AIConfig.js")).default;
-const { env } = await import("../../config/env.js");
+const { env } = await import("../../src/config/env.js");
 
 const calls = instrumentModel(chat.model);
 

@@ -1,6 +1,6 @@
 # 08 — API Documentation
 
-> **October 2026 update:** this document predates several endpoints and fields (upload presign, claims verification, appeals, admin, review cases, component statuses, chat `parcelId`/`sources`/`meta`). The current changes are listed in [FRONTEND_CONTRACT_2026-10.md](FRONTEND_CONTRACT_2026-10.md); the route tables in the repository README and the code in `routes/` are authoritative until this document is rewritten.
+> **October 2026 update:** this document predates several endpoints and fields (upload presign, claims verification, appeals, admin, review cases, component statuses, chat `parcelId`/`sources`/`meta`). The current changes are listed in [FRONTEND_CONTRACT_2026-10.md](FRONTEND_CONTRACT_2026-10.md); the route tables in the repository README and the code in `src/routes/` are authoritative until this document is rewritten.
 
 > **Metadata**
 > - **Title:** 08 — API Documentation
@@ -198,7 +198,7 @@ Clears all sessions owned by `req.user` (`cognitoSub`). No request body.
 
 **Success `200`:** `All chat sessions deleted (N chats removed)`.
 
-> ⚠️ Route ordering note: this route must be registered **before** `/:id` so `clear/all` is not captured by `:id`. It is (line order in `routes/chatSessions.js`).
+> ⚠️ Route ordering note: this route must be registered **before** `/:id` so `clear/all` is not captured by `:id`. It is (line order in `src/routes/chatSessions.js`).
 
 ---
 
@@ -443,7 +443,7 @@ Exposed under `/test` for capstone demo. **No authentication. Must be removed or
 | `/test/context` | POST | `{ districtName, soilType, crops, fertilizerRecommendations }` | Create district context |
 | `/test/contexts` | GET | — | List all contexts |
 
-> **Removed (E1-S1):** the `/test/*` routes, `routes/test.js`, and `controllers/test.controller.js` are gone; the `queries`/`contexts` collections are legacy/unused. See 17_Backlog.
+> **Removed (E1-S1):** the `/test/*` routes, `src/routes/test.js`, and `src/controllers/test.controller.js` are gone; the `queries`/`contexts` collections are legacy/unused. See 17_Backlog.
 
 ---
 
@@ -547,7 +547,7 @@ All claim endpoints: `requireAuth` + ownership scoping (`cognitoSub`); `claimLim
 
 > **Status (Phase 6 note — Verification API & Lifecycle Integration, E9-S6 integration slice):** the frozen Phase 5 engine is now exposed through a **thin public endpoint** `POST /claims/:id/verify` (auth required + claim-scoped ownership + `claimLimiter` + `claimParams` validation; **no request body contract**). The controller forwards only `{ claimId, cognitoSub, requestId }` — any client-supplied result/state/area/AI payload is structurally ignored (P5-20 preserved). The server loads the authoritative claim/evidence/assessment, runs the deterministic rules, persists the decision, and advances the state via the frozen machine. **Response:** `ApiResponse.success` with `data.verification` = `{ claimId, idempotent, inProgress, claimState, outcome, reason, rules, approvedGeometry, approvedAreaAcres, weatherCorrelation, decidedAt, decidedBy:"engine", claimedAreaAcres, parcelAreaAcres, evidenceVersion, engineVersion }`. **Idempotency/concurrency/retry:** an already-decided claim reuses the persisted decision (`idempotent:true`, no re-run, no duplicate audit); concurrent requests settle via the atomic `submitted → processing` CAS — exactly one decision, observers either reuse the winner's decision or receive `inProgress:true` with `outcome:null`; a missing/stale assessment (evidence present) is a **retryable 500** (never a silent rejection) that succeeds once the internal assessment completes; terminal claims (`verified`, `rejected`, `out_of_limit`, `duplicate_area`, `more_evidence_required`, `withdrawn`) can never be re-processed. **Frozen boundary preserved:** `partially_verified` and `duplicate_area` are never emitted by these rules (overlap unchecked, E9-S6). `GET /claims` stays backward compatible (`assessment: null` in the list; detail exposes it additively). 40-scenario Phase 6 API suite added (`tests/claim.verify.api.test.js`; full suite 285).
 
-> **Status (Phase 11 note — Verification Evidence Foundation, E11-S11):** **no public API change.** Phase 11 adds a source-neutral evidence abstraction as an **internal** service only (`services/verificationEvidence.service.js` + `models/VerificationEvidence.js` + pure `utils/verificationEvidence.js`); it exposes **no new route** and reuses existing ownership scoping, validation, audit, and rate limiting. It does not implement satellite/ownership/remote-sensing/gov-record verification, does not add claim statuses or decision rules, and does not touch the frozen deterministic engine or any claim outcome. `OWNERSHIP` and `SATELLITE` are representable but **non-operative** (never affect decisions). See §9A of `07_Database_Design.md`.
+> **Status (Phase 11 note — Verification Evidence Foundation, E11-S11):** **no public API change.** Phase 11 adds a source-neutral evidence abstraction as an **internal** service only (`src/services/verificationEvidence.service.js` + `src/models/VerificationEvidence.js` + pure `src/utils/verificationEvidence.js`); it exposes **no new route** and reuses existing ownership scoping, validation, audit, and rate limiting. It does not implement satellite/ownership/remote-sensing/gov-record verification, does not add claim statuses or decision rules, and does not touch the frozen deterministic engine or any claim outcome. `OWNERSHIP` and `SATELLITE` are representable but **non-operative** (never affect decisions). See §9A of `07_Database_Design.md`.
 
 > **Status (Phase 12 note — Land Ownership Verification, E12):** the first functional ownership workflow, built on the Phase 11 foundation (`source:"OWNERSHIP"`). A claimant attaches a supporting land-ownership document — first uploaded via the **existing private** `POST /upload/presign` → `complete` pipeline — to a claim they own; only an **admin** can review it, manually and **non-authoritatively**. It adds **no claim status, no decision rule, and no engine change**, and ownership evidence can never change a claim's state/decision/area. Endpoints:
 > - `POST /claims/:claimId/ownership` — body `{ uploadId, documentCategory? }`; owner-scoped. The `uploadId` must be a `stored` private upload owned by the **same** caller (foreign/unknown → `404`, no existence disclosure). Idempotent per document (derived key `owndoc_<uploadId>`). Rate-limited by `evidenceLimiter`. Appends `ClaimAudit(ownership_evidence_submitted)`. Response `data.evidence` (status `PENDING`, `operative:false`).
@@ -564,13 +564,13 @@ All claim endpoints: `requireAuth` + ownership scoping (`cognitoSub`); `claimLim
 
 ### 12.1 Submit, resubmit, withdraw
 
-- `POST /claims/:claimId/submit` and `POST /claims/:claimId/resubmit` change state with compare-and-set and **write the round's verification plan before answering** (`services/claim.service.js`, `services/claimVerificationPipeline.service.js`). If the plan cannot be written the response is **503** `"Your claim was saved, but its checks could not be scheduled. Please try again."`; the claim is already `submitted`, and repeating the call returns 200 with `idempotent: true` after re-running the plan. A repeated submit after the claim was decided returns 200 "already submitted" and writes nothing.
+- `POST /claims/:claimId/submit` and `POST /claims/:claimId/resubmit` change state with compare-and-set and **write the round's verification plan before answering** (`src/services/claim.service.js`, `src/services/claimVerificationPipeline.service.js`). If the plan cannot be written the response is **503** `"Your claim was saved, but its checks could not be scheduled. Please try again."`; the claim is already `submitted`, and repeating the call returns 200 with `idempotent: true` after re-running the plan. A repeated submit after the claim was decided returns 200 "already submitted" and writes nothing.
 - `POST /claims/:claimId/withdraw` cancels the claim's queued jobs; no step runs afterwards.
 - A photo completed or a land document attached after submit queues the matching steps and the engine under its own plan key. The upload itself never fails because of scheduling.
 
 ### 12.2 `GET /claims/:claimId/progress` (new)
 
-Owner only (404 for anyone else, before anything runs); read rate limit. Response `{ statusCode, message: "Claim progress fetched", data: { progress } }`, where `progress` is the `progress-v1` object: six stages, an overall status, a supporting-only satellite status and real `nextCheckAt` times, built from persisted rows only. When `CLAIM_AUTOMATED_VERIFICATION_ENABLED` and `CLAIM_VERIFICATION_DRAIN_ON_READ` are true, the owner's read also runs **one** due job (budget `CLAIM_VERIFICATION_READ_DRAIN_BUDGET_MS`, default 20 s), so a poll can take up to about 20 s (`controllers/claim.controller.js:76-84,194-198`).
+Owner only (404 for anyone else, before anything runs); read rate limit. Response `{ statusCode, message: "Claim progress fetched", data: { progress } }`, where `progress` is the `progress-v1` object: six stages, an overall status, a supporting-only satellite status and real `nextCheckAt` times, built from persisted rows only. When `CLAIM_AUTOMATED_VERIFICATION_ENABLED` and `CLAIM_VERIFICATION_DRAIN_ON_READ` are true, the owner's read also runs **one** due job (budget `CLAIM_VERIFICATION_READ_DRAIN_BUDGET_MS`, default 20 s), so a poll can take up to about 20 s (`src/controllers/claim.controller.js:76-84,194-198`).
 
 ### 12.3 `GET /claims/:claimId/verification` (changed)
 
@@ -591,7 +591,7 @@ Checks ownership **before** running anything (404 otherwise). For a `submitted` 
 
 ### 12.6 Rate limits and headers
 
-Per user, in memory per container (`middlewares/rateLimit.js`, defaults `RATE_LIMIT_DEFAULTS` in `config/env.js:39`):
+Per user, in memory per container (`src/middlewares/rateLimit.js`, defaults `RATE_LIMIT_DEFAULTS` in `src/config/env.js:39`):
 
 | Bucket | Default | Routes |
 |---|---|---|
@@ -600,4 +600,4 @@ Per user, in memory per container (`middlewares/rateLimit.js`, defaults `RATE_LI
 | `claimReadLimiter` | 600 per hour | every claim `GET`, including `/progress`, `/verification` and signed evidence URLs |
 | `uploadLimiter` | 10 per minute | the generic `/upload` routes (chat images, land-document files) |
 
-A limited request gets **429** `"Too many requests, please try again later."` with standard `RateLimit-*` headers. CORS exposes `Retry-After`, `x-request-id` and `RateLimit-Reset` to the browser (`middlewares/cors.js:10`).
+A limited request gets **429** `"Too many requests, please try again later."` with standard `RateLimit-*` headers. CORS exposes `Retry-After`, `x-request-id` and `RateLimit-Reset` to the browser (`src/middlewares/cors.js:10`).

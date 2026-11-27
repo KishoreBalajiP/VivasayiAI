@@ -15,7 +15,7 @@ import {
   sanitizeEvidencePayload,
   buildVerificationEvidence,
   projectExistingEvidence,
-} from "../utils/verificationEvidence.js";
+} from "../src/utils/verificationEvidence.js";
 
 // Phase 11 (E11-S11) — pure foundation logic. No DB, no HTTP: the frozen vocabularies, input
 // validation, safe-metadata normalization and the read-only projection of EXISTING evidence.

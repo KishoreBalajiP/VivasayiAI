@@ -33,7 +33,7 @@ flowchart LR
 
 ### 0.2 Production safety at boot (ADR-024)
 
-`assertProductionSafety()` (`config/env.js`, called from `index.js` after `validateEnv` and from `scripts/worker.js`) refuses to start when `NODE_ENV=production` or `AWS_LAMBDA_FUNCTION_NAME` is set together with any dev or test seam: `IMAGE_STORAGE_MODE`, `IMAGE_AI_MODE`, `LAND_RECORD_MODE`, `WEATHER_MODE` or `SATELLITE_MODE` set to `mock`, `DEV_STORAGE_RECEIVER=true`, or `IMAGE_STORAGE_MOCK_DIR`. Audit B confirmed each refusal. **Check the production function's variables for these keys before deploying**: a function that has one set will no longer boot.
+`assertProductionSafety()` (`src/config/env.js`, called from `index.js` after `validateEnv` and from `scripts/worker.js`) refuses to start when `NODE_ENV=production` or `AWS_LAMBDA_FUNCTION_NAME` is set together with any dev or test seam: `IMAGE_STORAGE_MODE`, `IMAGE_AI_MODE`, `LAND_RECORD_MODE`, `WEATHER_MODE` or `SATELLITE_MODE` set to `mock`, `DEV_STORAGE_RECEIVER=true`, or `IMAGE_STORAGE_MOCK_DIR`. Audit B confirmed each refusal. **Check the production function's variables for these keys before deploying**: a function that has one set will no longer boot.
 
 ### 0.3 Releasing the 2026-10 verification work (owner decisions; none done)
 

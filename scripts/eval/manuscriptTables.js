@@ -289,10 +289,10 @@ export const crossCheckStudyDefaults = ({ record = loadJson(STUDY_DEFAULTS_PATH)
 const loadCodeDefaults = async ({ show = gitShow } = {}) => {
   const savedSkip = process.env.VIVASAYI_SKIP_DOTENV;
   process.env.VIVASAYI_SKIP_DOTENV = "1";
-  const policyModule = await import("../../config/verificationPolicy.js");
-  const envModule = await import("../../config/env.js");
-  const { resolveSatelliteConfig } = await import("../../services/satellite/config.js");
-  const { getDefaultTimeoutMs } = await import("../../utils/aiTimeout.js");
+  const policyModule = await import("../../src/config/verificationPolicy.js");
+  const envModule = await import("../../src/config/env.js");
+  const { resolveSatelliteConfig } = await import("../../src/services/satellite/config.js");
+  const { getDefaultTimeoutMs } = await import("../../src/utils/aiTimeout.js");
   const { DOC_SPECS } = await import("../live/lib/syntheticLandDocs.js");
   if (savedSkip === undefined) delete process.env.VIVASAYI_SKIP_DOTENV;
   else process.env.VIVASAYI_SKIP_DOTENV = savedSkip;
@@ -317,7 +317,7 @@ const loadCodeDefaults = async ({ show = gitShow } = {}) => {
 
   // Today's rate-limit defaults (owner decision D5), reported beside the study-time claim-write limit.
   const limits = envModule.RATE_LIMIT_DEFAULTS;
-  must(limits && Number.isInteger(limits.claimWrites) && Number.isInteger(limits.evidence), "config/env.js no longer exports RATE_LIMIT_DEFAULTS {claimWrites, evidence}");
+  must(limits && Number.isInteger(limits.claimWrites) && Number.isInteger(limits.evidence), "src/config/env.js no longer exports RATE_LIMIT_DEFAULTS {claimWrites, evidence}");
   must(limits.claimWrites !== study.CLAIM_RATE_LIMIT_MAX, "the prose says the claim-write default was raised after the study");
 
   return {
@@ -473,28 +473,28 @@ export const computeNumbers = async ({ show = gitShow } = {}) => {
   add("LandDocsInjected", code.docSpecs.filter((s) => s.adversarial).length, "integer", "scripts/live/lib/syntheticLandDocs.js", "DOC_SPECS with an adversarial field (count)");
 
   // Code defaults.
-  add("PolicyCountWord", code.policyIds.length, "word", "config/verificationPolicy.js", "POLICY_IDS.length");
+  add("PolicyCountWord", code.policyIds.length, "word", "src/config/verificationPolicy.js", "POLICY_IDS.length");
   // ADR headings and status lines are separated by a blank line in the Markdown source;
   // accept CRLF and one or more blank lines while keeping the date on the status line.
   const adr = readText(DECISIONS_PATH).match(/## ADR-022[^\n]*\r?\n(?:\r?\n)*\*\*Status:\*\*[^\n]*?(\d{4}-\d{2}-\d{2})/);
   must(adr, `${DECISIONS_PATH} no longer dates ADR-022 (the v1.1-safe-ai decision) on its status line`);
-  must(code.policyIds.includes("v1.1-safe-ai"), "config/verificationPolicy.js no longer defines v1.1-safe-ai");
+  must(code.policyIds.includes("v1.1-safe-ai"), "src/config/verificationPolicy.js no longer defines v1.1-safe-ai");
   add("PolicySafeAiDate", adr[1], "longDate", DECISIONS_PATH, "'## ADR-022' status line date (owner decisions D1, D2: v1.1-safe-ai becomes the default)");
-  add("PolicyComponentsCapWord", code.components.length, "capitalWord", "config/verificationPolicy.js", "COMPONENTS.length");
-  add("PolicyOutcomesWord", code.outcomes.length, "word", "config/verificationPolicy.js", "COMPONENT_OUTCOMES.length");
+  add("PolicyComponentsCapWord", code.components.length, "capitalWord", "src/config/verificationPolicy.js", "COMPONENTS.length");
+  add("PolicyOutcomesWord", code.outcomes.length, "word", "src/config/verificationPolicy.js", "COMPONENT_OUTCOMES.length");
   const tuning = `resolvePolicy(id).satellite, equal for ${code.policyIds.join(", ")}`;
-  add("SatPreWindowFarDays", code.satellite.preWindowDays[0], "integer", "config/verificationPolicy.js", `${tuning}: preWindowDays[0]`);
-  add("SatPreWindowNearDays", code.satellite.preWindowDays[1], "integer", "config/verificationPolicy.js", `${tuning}: preWindowDays[1]`);
-  add("SatPostWindowNearDays", code.satellite.postWindowDays[0], "integer", "config/verificationPolicy.js", `${tuning}: postWindowDays[0]`);
-  add("SatPostWindowFarDays", code.satellite.postWindowDays[1], "integer", "config/verificationPolicy.js", `${tuning}: postWindowDays[1]`);
-  add("SatNdviDropSupport", code.satellite.ndviDropSupport, "fixed2", "config/verificationPolicy.js", `${tuning}: ndviDropSupport`);
-  add("SatMinValidPixelFraction", code.satellite.minValidPixelFraction, "fixed1", "config/verificationPolicy.js", `${tuning}: minValidPixelFraction`);
-  add("SatSceneCloudMaxPercent", Math.round(code.satelliteConfig.cloudMaxFraction * 100), "integer", "services/satellite/config.js", "resolveSatelliteConfig({}).cloudMaxFraction (x100)");
-  add("SatProcessingSceneCloudMaxPercent", Math.round(code.satelliteConfig.processingSceneCloudMax * 100), "integer", "services/satellite/config.js", "resolveSatelliteConfig({}).processingSceneCloudMax (x100)");
-  add("AiTimeoutSeconds", code.aiTimeoutMs / 1000, "integer", "utils/aiTimeout.js", "getDefaultTimeoutMs() with GEMINI_TIMEOUT_MS unset (ms / 1000)");
+  add("SatPreWindowFarDays", code.satellite.preWindowDays[0], "integer", "src/config/verificationPolicy.js", `${tuning}: preWindowDays[0]`);
+  add("SatPreWindowNearDays", code.satellite.preWindowDays[1], "integer", "src/config/verificationPolicy.js", `${tuning}: preWindowDays[1]`);
+  add("SatPostWindowNearDays", code.satellite.postWindowDays[0], "integer", "src/config/verificationPolicy.js", `${tuning}: postWindowDays[0]`);
+  add("SatPostWindowFarDays", code.satellite.postWindowDays[1], "integer", "src/config/verificationPolicy.js", `${tuning}: postWindowDays[1]`);
+  add("SatNdviDropSupport", code.satellite.ndviDropSupport, "fixed2", "src/config/verificationPolicy.js", `${tuning}: ndviDropSupport`);
+  add("SatMinValidPixelFraction", code.satellite.minValidPixelFraction, "fixed1", "src/config/verificationPolicy.js", `${tuning}: minValidPixelFraction`);
+  add("SatSceneCloudMaxPercent", Math.round(code.satelliteConfig.cloudMaxFraction * 100), "integer", "src/services/satellite/config.js", "resolveSatelliteConfig({}).cloudMaxFraction (x100)");
+  add("SatProcessingSceneCloudMaxPercent", Math.round(code.satelliteConfig.processingSceneCloudMax * 100), "integer", "src/services/satellite/config.js", "resolveSatelliteConfig({}).processingSceneCloudMax (x100)");
+  add("AiTimeoutSeconds", code.aiTimeoutMs / 1000, "integer", "src/utils/aiTimeout.js", "getDefaultTimeoutMs() with GEMINI_TIMEOUT_MS unset (ms / 1000)");
   add("ClaimWritesPerHourAtStudyWord", code.claimWritesAtStudy, "word", STUDY_DEFAULTS_PATH, `/values/CLAIM_RATE_LIMIT_MAX/value (default in config/env.js at commit ${STUDY_COMMIT}, in force during the 16 October 2026 study)`);
-  add("ClaimWritesPerHourWord", code.rateLimits.claimWrites, "word", "config/env.js", "RATE_LIMIT_DEFAULTS.claimWrites (current default, owner decision D5)");
-  add("EvidenceRequestsPerHour", code.rateLimits.evidence, "integer", "config/env.js", "RATE_LIMIT_DEFAULTS.evidence (current default, owner decision D5)");
+  add("ClaimWritesPerHourWord", code.rateLimits.claimWrites, "word", "src/config/env.js", "RATE_LIMIT_DEFAULTS.claimWrites (current default, owner decision D5)");
+  add("EvidenceRequestsPerHour", code.rateLimits.evidence, "integer", "src/config/env.js", "RATE_LIMIT_DEFAULTS.evidence (current default, owner decision D5)");
 
   // Bibliography and source ledger.
   const stats = bibStats();

@@ -1,14 +1,14 @@
 import mongoose from "mongoose";
 import { isLocalMongoUri } from "../worker.js";
-import LossClaim from "../../models/LossClaim.js";
-import ClaimAssessment from "../../models/ClaimAssessment.js";
-import AdminAction from "../../models/AdminAction.js";
-import User from "../../models/User.js";
-import VerificationEvidence from "../../models/VerificationEvidence.js";
-import VerificationJob from "../../models/VerificationJob.js";
-import { geometryBbox } from "../../utils/geometryBbox.js";
-import { releaseProcessingSlot } from "../../services/claimVerification.service.js";
-import { enqueue } from "../../services/verificationJobs.service.js";
+import LossClaim from "../../src/models/LossClaim.js";
+import ClaimAssessment from "../../src/models/ClaimAssessment.js";
+import AdminAction from "../../src/models/AdminAction.js";
+import User from "../../src/models/User.js";
+import VerificationEvidence from "../../src/models/VerificationEvidence.js";
+import VerificationJob from "../../src/models/VerificationJob.js";
+import { geometryBbox } from "../../src/utils/geometryBbox.js";
+import { releaseProcessingSlot } from "../../src/services/claimVerification.service.js";
+import { enqueue } from "../../src/services/verificationJobs.service.js";
 
 // ADR-020 / ADR-021 data migration. Idempotent: running it twice changes nothing the second time.
 // `--dry-run` reports what would change and writes nothing.
@@ -142,7 +142,7 @@ const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.
 if (isMain) {
   let exitCode = 0;
   try {
-    const { env, validateEnv, SERVER_REQUIRED } = await import("../../config/env.js");
+    const { env, validateEnv, SERVER_REQUIRED } = await import("../../src/config/env.js");
     validateEnv(SERVER_REQUIRED);
     const dryRun = process.argv.includes("--dry-run");
     assertWriteAllowed({ dryRun, mongoUri: env.mongoUri });

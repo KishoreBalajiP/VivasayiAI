@@ -7,7 +7,7 @@
 - `generated_tables.tex` is written by `node scripts/eval/manuscriptTables.js` from `docs/research/evaluation/results/*.json` and `docs/research/evaluation/live/*.json`. The fusion table's `v1.1-safe-ai` row comes from its own dated, write-once file, `results/fusion_v1.1_2026-10-16.json`, because `results/fusion.json` is the published baseline. Do not edit the generated file by hand.
 - `generated_numbers.tex` is written by the same script. It holds one `\newcommand` per number in the prose, and `main.tex` loads it with `\input{generated_numbers}`. `generated_numbers.json` gives each macro's value, source file or module, pointer and formatter. Sources:
   - the result and live JSON files;
-  - the code defaults (policy thresholds and windows, satellite configuration, AI timeout, rate limits). The current rate-limit defaults come from `RATE_LIMIT_DEFAULTS` in `config/env.js`;
+  - the code defaults (policy thresholds and windows, satellite configuration, AI timeout, rate limits). The current rate-limit defaults come from `RATE_LIMIT_DEFAULTS` in `src/config/env.js`;
   - the date of the `v1.1-safe-ai` decision, taken from the ADR-022 status line in `docs/decisions/18_DECISIONS.md`;
   - `scripts/live/lib/syntheticLandDocs.js`;
   - the bibliography (`scripts/eval/bibStats.js`) and `../source_ledger.json`.

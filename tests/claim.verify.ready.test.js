@@ -15,19 +15,19 @@ const mocks = vi.hoisted(() => ({ generate: vi.fn(), getCollection: vi.fn(), emb
 vi.mock("chromadb", () => ({ CloudClient: class { getCollection(...a) { return mocks.getCollection(...a); } } }));
 vi.mock("@langchain/cohere", () => ({ CohereEmbeddings: class { embedQuery(...a) { return mocks.embedQuery(...a); } } }));
 vi.mock("@langchain/google-genai", () => ({ ChatGoogleGenerativeAI: class { generate(...a) { return mocks.generate(...a); } } }));
-vi.mock("../config/verificationPolicy.js", async (importOriginal) => {
+vi.mock("../src/config/verificationPolicy.js", async (importOriginal) => {
   const actual = await importOriginal();
   const resolvePolicy = (id = policyState.id) => actual.resolvePolicy(id);
   const assertPolicyConfigured = () => resolvePolicy();
   return { ...actual, resolvePolicy, assertPolicyConfigured, default: { ...actual.default, resolvePolicy, assertPolicyConfigured } };
 });
 
-import LossClaim from "../models/LossClaim.js";
-import ClaimAssessment from "../models/ClaimAssessment.js";
-import ClaimAudit from "../models/ClaimAudit.js";
-import VerificationJob from "../models/VerificationJob.js";
-import { countBlockingActiveJobs, ensureDefaultExecutors, setExecutor } from "../services/verificationJobs.service.js";
-import { resolvePolicy } from "../config/verificationPolicy.js";
+import LossClaim from "../src/models/LossClaim.js";
+import ClaimAssessment from "../src/models/ClaimAssessment.js";
+import ClaimAudit from "../src/models/ClaimAudit.js";
+import VerificationJob from "../src/models/VerificationJob.js";
+import { countBlockingActiveJobs, ensureDefaultExecutors, setExecutor } from "../src/services/verificationJobs.service.js";
+import { resolvePolicy } from "../src/config/verificationPolicy.js";
 import { api, authHeader, startTestDatabase, stopTestDatabase } from "./helpers.js";
 import { OBSERVATIONS, createClaim, fakeSupportingExecutors, modelAnswer, resetDatabase, seedFarmer, sideEffectSnapshot, submitClaim, uploadPhoto } from "./fixtures/claimFlow.js";
 

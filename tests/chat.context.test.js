@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockWeather } = vi.hoisted(() => ({ mockWeather: vi.fn() }));
-vi.mock("../services/weather.service.js", () => ({ getWeather: (...args) => mockWeather(...args) }));
+vi.mock("../src/services/weather.service.js", () => ({ getWeather: (...args) => mockWeather(...args) }));
 
-import District from "../models/District.js";
-import LossClaim from "../models/LossClaim.js";
-import FarmProfile from "../models/FarmProfile.js";
-import { assembleContext, renderContextBlock, resolveCropSlot, resolveParcel, sanitizeInline } from "../services/context.service.js";
+import District from "../src/models/District.js";
+import LossClaim from "../src/models/LossClaim.js";
+import FarmProfile from "../src/models/FarmProfile.js";
+import { assembleContext, renderContextBlock, resolveCropSlot, resolveParcel, sanitizeInline } from "../src/services/context.service.js";
 import { api, authHeader, clearTestDatabase, seedProfile, squareGeometry, startTestDatabase, stopTestDatabase } from "./helpers.js";
 
 // The context resolver: relevance-aware loading, provenance labels, parcel and crop resolution from
