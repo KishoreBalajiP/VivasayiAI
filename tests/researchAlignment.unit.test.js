@@ -1,6 +1,6 @@
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -13,13 +13,12 @@ import {
   runFusionEvaluation,
   SAFE_AI_LABEL,
 } from "../scripts/eval/fusion.eval.js";
-import { checkPdfFreshness, findNumberLiterals, findUsedMacros, parseNumbersTex, stripComments } from "../scripts/eval/checkManuscriptNumbers.js";
+import { parseNumbersTex, stripComments } from "../scripts/eval/checkManuscriptNumbers.js";
 import { POLICY_IDS } from "../config/verificationPolicy.js";
 
-// Research alignment with ADR-022 (owner decisions D1, D2, D5) and the IEEE Access port.
+// Research alignment with ADR-022 (owner decisions D1, D2, D5).
 //   EV-16  the published fusion rows reproduce byte for byte; the v1.1-safe-ai row is computed, not assumed.
-//   RA-*   the manuscript describes the three policies, and main-access.tex (IEEE Access) is the same
-//          text as main.tex with every macro defined and no untraceable number.
+//   RA-*   the manuscript describes the three policies.
 // Nothing here calls a provider or the network, and nothing is written.
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,9 +45,7 @@ const between = (text, start, end) => {
 };
 
 const mainTex = read(`${MANUSCRIPT}/main.tex`);
-const accessTex = read(`${MANUSCRIPT}/main-access.tex`);
 const defined = parseNumbersTex(read(`${MANUSCRIPT}/generated_numbers.tex`));
-const allowlist = JSON.parse(read(`${MANUSCRIPT}/number_allowlist.json`)).entries;
 
 describe("fusion benchmark: v1.1-safe-ai row", () => {
   it("EV-16: the published v1-legacy, v2 and ablation rows (and their satellite/weather comparisons) are byte-identical to the committed results", () => {
@@ -134,80 +131,3 @@ describe("manuscript alignment with ADR-022", () => {
   });
 });
 
-describe("IEEE Access port (main-access.tex)", () => {
-  const usedIn = (tex) => findUsedMacros(tex).filter((macro) => macro !== "DeclareFontShape");
-
-  it("RA-3: every macro main-access.tex uses is defined in generated_numbers.tex, and it uses the same macros as main.tex", () => {
-    expect(accessTex).toMatch(/\\input\{generated_numbers\}/);
-    expect(accessTex).toMatch(/\\input\{generated_tables\}/);
-    expect(accessTex).toMatch(/\\bibliography\{\.\.\/references\}/);
-    const used = usedIn(accessTex);
-    expect(used.length).toBeGreaterThan(40);
-    expect(used.filter((macro) => !(macro in defined))).toEqual([]);
-    expect([...used].sort()).toEqual([...usedIn(mainTex)].sort());
-  });
-
-  it("RA-4: the abstract and body are main.tex's, apart from the template's drop cap, and contain no untraceable number", () => {
-    const shared = (tex) => {
-      const abstract = between(tex, "\\begin{abstract}", "\\end{abstract}");
-      const body = between(tex, "\\section{Introduction}", "\\bibliographystyle{IEEEtran}").replace(/\\PARstart\{(\w)\}\{(\w+)\}/, "$1$2");
-      return { abstract, body };
-    };
-    expect(shared(accessTex)).toEqual(shared(mainTex));
-    // Everything except the template's own front-matter fields (\authorrefmark{1}, \address[1],
-    // \titlepgskip=-21pt), which are layout, not prose.
-    const prose = [
-      between(accessTex, "\\begin{abstract}", "\\end{abstract}"),
-      between(accessTex, "\\begin{keywords}", "\\end{keywords}"),
-      accessTex.slice(accessTex.indexOf("\\maketitle")),
-    ].join("\n");
-    expect(findNumberLiterals(prose, allowlist)).toEqual([]);
-    // The front matter itself has only those layout numbers.
-    const front = accessTex.slice(accessTex.indexOf("\\begin{document}"), accessTex.indexOf("\\begin{abstract}"));
-    expect(findNumberLiterals(front, allowlist).map((found) => found.literal)).toEqual(["1", "1"]);
-  });
-
-  it("RA-5: the abstract fits the template's 150-250 words once the macros are expanded", () => {
-    const abstract = between(accessTex, "\\begin{abstract}", "\\end{abstract}").replace("\\begin{abstract}", "");
-    const expanded = abstract
-      .replace(/\\([A-Za-z]+)\{\}/g, (match, name) => (name in defined ? defined[name] : match))
-      .replace(/\\emph\{/g, "")
-      .replace(/[{}]/g, " ");
-    const words = expanded.split(/\s+/).filter(Boolean);
-    expect(expanded).not.toMatch(/\\[A-Z][a-z]+[A-Z]/);
-    expect(words.length).toBeGreaterThanOrEqual(150);
-    expect(words.length).toBeLessThanOrEqual(250);
-  });
-
-  it("RA-6: the port is marked NOT SUBMISSION-READY in its header and in the README, with every blocker", () => {
-    const header = accessTex.slice(0, accessTex.indexOf("\\documentclass"));
-    expect(header).toMatch(/NOT SUBMISSION-READY/);
-    expect(accessTex).toMatch(/\\documentclass\{ieeeaccess\}/);
-    expect(accessTex).toMatch(/\\begin\{IEEEbiographynophoto\}/);
-    expect(accessTex).toMatch(/\\EOD/);
-    const readme = read(`${MANUSCRIPT}/README.md`);
-    const section = between(readme, "## NOT SUBMISSION-READY", "\n## ");
-    for (const blocker of [/biograph/i, /BLOCKED/, /billed Gemini key/, /Expert-rated chat answers/i, /No real-claim data/i, /RAG before\/after table/, /Tamil copy unreviewed/i]) {
-      expect(section, String(blocker)).toMatch(blocker);
-      expect(header, String(blocker)).toMatch(new RegExp(blocker.source.replace("No real-claim data", "no real-claim data").replace("Tamil copy unreviewed", "Tamil copy"), "i"));
-    }
-  });
-
-  it("RA-7: the vendored template zip matches the SHA-256 and source URL recorded in vendor/SOURCE.md", () => {
-    const source = read(`${MANUSCRIPT}/vendor/SOURCE.md`);
-    const recorded = source.match(/SHA-256 \| `([0-9a-f]{64})`/);
-    expect(recorded).not.toBeNull();
-    expect(source).toContain("https://ieeeaccess.ieee.org/wp-content/uploads/2026/05/ACCESS_latex_template_20260513-1-1.zip");
-    const zip = join(root, MANUSCRIPT, "vendor/ieee-access-20260513/ACCESS_latex_template_20260513-1-1.zip");
-    // The zip may be kept out of git (its licence is unclear; see SOURCE.md). When present it must match.
-    if (existsSync(zip)) expect(createHash("sha256").update(readFileSync(zip)).digest("hex")).toBe(recorded[1]);
-  });
-
-  it("RA-8: main-access.pdf is not older than its sources", () => {
-    const at = (rel) => join(root, MANUSCRIPT, rel);
-    expect(checkPdfFreshness({
-      pdfPath: at("main-access.pdf"),
-      sourcePaths: [at("main-access.tex"), at("generated_numbers.tex"), at("generated_tables.tex"), join(root, "docs/research/references.bib")],
-    })).toEqual([]);
-  });
-});

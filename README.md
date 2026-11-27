@@ -840,11 +840,10 @@ Each item lists its practical implication and what would resolve it. The full re
 
 **Paper.** The IEEE-style manuscript ([manuscript/README.md](docs/research/manuscript/README.md)) is marked **not submission-ready**. It still needs:
 
-- author details and biographies;
+- author details;
 - the live LLM evaluations;
 - expert-rated answers;
 - confirmation of the source ledger;
-- licence confirmation for the vendored IEEE Access template (gitignored until then).
 
 ---
 

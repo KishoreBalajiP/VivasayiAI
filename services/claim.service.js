@@ -394,8 +394,10 @@ export const resubmitForUser = async ({ cognitoSub, claimId, requestId = null })
   if (!updated) {
     const current = await LossClaim.findOne({ _id: claim._id, cognitoSub });
     // A concurrent resubmit of the same round won (from more_evidence_required the only way to
-    // `submitted` is a resubmit): this request is its duplicate.
-    if (current && current.state === "submitted" && (current.submissionRound || 0) === (claim.submissionRound || 0) + 1) {
+    // `submitted` is a resubmit): this request is its duplicate. The round, not the state, identifies
+    // it: a worker may already have moved the winner's claim on from `submitted` (to `verified`, say)
+    // before this re-read.
+    if (current && current.state !== "more_evidence_required" && (current.submissionRound || 0) === (claim.submissionRound || 0) + 1) {
       await schedulePlan({ claimId: current._id, cognitoSub, requestId, trigger: "resubmit_retry" });
       return { claim: serializeClaim(current), idempotent: true };
     }

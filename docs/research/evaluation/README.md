@@ -94,8 +94,7 @@ Post-event satellite scenes (dated note, 2026-10-16). The 16 October run did not
 ## Manuscript
 
 The manuscript (`docs/research/manuscript/`) takes every number from these result files through
-`scripts/eval/manuscriptTables.js`. It is now also ported to the IEEE Access template
-(`main-access.tex`), and is **not submission-ready**; see `docs/research/manuscript/README.md`.
+`scripts/eval/manuscriptTables.js`, and is **not submission-ready**; see `docs/research/manuscript/README.md`.
 
 ## What is pending, and what it needs
 

@@ -1,12 +1,10 @@
 # Manuscript
 
-> **NOT SUBMISSION-READY.** Neither version can be submitted yet. The blockers are listed below under [NOT SUBMISSION-READY](#not-submission-ready).
+> **NOT SUBMISSION-READY.** The manuscript cannot be submitted yet. The blockers are listed below under [NOT SUBMISSION-READY](#not-submission-ready).
 
 - `main.tex` is the IEEEtran journal-format draft. `main.pdf` is the compiled copy, rebuilt on 16 October 2026 after the text was aligned with policy `v1.1-safe-ai` (see [Alignment](#alignment-with-v11-safe-ai-16-october-2026)). It has 7 pages, 0 LaTeX errors, 0 LaTeX warnings, 0 undefined citations or references and 0 overfull boxes.
   - *Correction (2026-10-16):* an earlier version of this README put the one overfull line in the chat table. The log shows it was in the fusion table (`generated_tables.tex`, lines 39–51). A two-line column header now removes it.
-- `main-access.tex` is the same text ported to the official IEEE Access template. `main-access.pdf` is its compiled copy. See [IEEE Access version](#ieee-access-version-main-accesstex).
-- `vendor/` holds the IEEE Access LaTeX template zip exactly as downloaded. `vendor/SOURCE.md` records its source URL, SHA-256, contents and licence status. The licence is unclear: see that file.
-- `generated_tables.tex` is written by `node scripts/eval/manuscriptTables.js` from `docs/research/evaluation/results/*.json` and `docs/research/evaluation/live/*.json`. The fusion table's `v1.1-safe-ai` row comes from its own dated, write-once file, `results/fusion_v1.1_2026-10-16.json`, because `results/fusion.json` is the published baseline. Do not edit the generated file by hand. Both `main.tex` and `main-access.tex` use it.
+- `generated_tables.tex` is written by `node scripts/eval/manuscriptTables.js` from `docs/research/evaluation/results/*.json` and `docs/research/evaluation/live/*.json`. The fusion table's `v1.1-safe-ai` row comes from its own dated, write-once file, `results/fusion_v1.1_2026-10-16.json`, because `results/fusion.json` is the published baseline. Do not edit the generated file by hand.
 - `generated_numbers.tex` is written by the same script. It holds one `\newcommand` per number in the prose, and `main.tex` loads it with `\input{generated_numbers}`. `generated_numbers.json` gives each macro's value, source file or module, pointer and formatter. Sources:
   - the result and live JSON files;
   - the code defaults (policy thresholds and windows, satellite configuration, AI timeout, rate limits). The current rate-limit defaults come from `RATE_LIMIT_DEFAULTS` in `config/env.js`;
@@ -37,14 +35,7 @@ The check fails on any of these:
 
 The source ledger's `confirmedByAuthor` must be `true` or `false` on every row. Rows not yet confirmed are reported as a warning, not an error.
 
-`npm run manuscript:numbers` scans `main.tex` only. `main-access.tex` shares its abstract and body. `tests/researchAlignment.unit.test.js` checks the following:
-
-- the shared text is identical in both files, apart from the template's drop cap;
-- every macro `main-access.tex` uses is defined;
-- `main-access.tex` has no number literal outside its template front matter that is not allow-listed;
-- the abstract has 150 to 250 words once the macros are expanded;
-- `main-access.pdf` is not older than its sources;
-- the vendored template zip matches the SHA-256 recorded in `vendor/SOURCE.md`.
+`npm run manuscript:numbers` scans `main.tex`. `tests/researchAlignment.unit.test.js` also checks how `main.tex` describes the verification policies.
 
 The generator also asserts each statement the prose makes about the `v1.1-safe-ai` row:
 
@@ -92,61 +83,29 @@ pdflatex -no-shell-escape main && bibtex main && pdflatex -no-shell-escape main 
 cp main.pdf <repo>/docs/research/manuscript/main.pdf
 ```
 
-**IEEE Access (`main-access.tex`).** Unpack the vendored zip into the scratch copy. Copy every file except the sample `access.*` next to `main-access.tex`. The class loads its font map files and Type 1 fonts from the working directory.
+**Result of the 2026-10-16 build** (TeX Live 2025 BasicTeX, pdfTeX 1.40.27):
 
-```sh
-B=$(mktemp -d); mkdir -p $B/research/manuscript $B/tpl
-cp docs/research/references.bib $B/research/
-cp docs/research/manuscript/{main-access.tex,generated_numbers.tex,generated_tables.tex} $B/research/manuscript/
-unzip -q docs/research/manuscript/vendor/ieee-access-20260513/ACCESS_latex_template_20260513-1-1.zip -d $B/tpl
-find $B/tpl/ACCESS_latex_template_20260513 -type f ! -name 'access.*' -exec cp {} $B/research/manuscript/ \;
-cd $B/research/manuscript
-pdflatex -no-shell-escape main-access && bibtex main-access && pdflatex -no-shell-escape main-access && pdflatex -no-shell-escape main-access
-cp main-access.pdf <repo>/docs/research/manuscript/main-access.pdf
-```
-
-**Results of the 2026-10-16 builds** (TeX Live 2025 BasicTeX, pdfTeX 1.40.27):
-
-| | `main.pdf` (IEEEtran) | `main-access.pdf` (IEEE Access) |
-|---|---|---|
-| Pages | 7 | 7 |
-| Errors | 0 | 0 |
-| Undefined citations or references | 0 | 0 |
-| LaTeX warnings | 0 | 0 |
-| Overfull boxes | 0 | 17, all from the template |
-| Other | 5 underfull lines (long URLs in the bibliography, one paragraph) | 21 underfull lines, mostly URLs; 6 font-shape substitutions from the template's own fonts; an `epstopdf` notice that shell escape is off |
-
-The template's own boxes are 2 at `\maketitle` (9.3 pt) and 15 "while `\output` is active" (505 pt). The template's sample log contains the same boxes (2 and 17), and the same `formata/m/sl` font substitution.
+| | `main.pdf` (IEEEtran) |
+|---|---|
+| Pages | 7 |
+| Errors | 0 |
+| Undefined citations or references | 0 |
+| LaTeX warnings | 0 |
+| Overfull boxes | 0 |
+| Other | 5 underfull lines (long URLs in the bibliography, one paragraph) |
 
 ## NOT SUBMISSION-READY
 
-`main-access.tex` is a faithful port, and it says so in its header comment. It must **not** be submitted until all of these are resolved:
+`main.tex` must **not** be submitted until all of these are resolved:
 
-1. **Authors.** Author names, affiliations, the corresponding author and the support statement are missing. IEEE Access requires a short biography for **every** author, placed below the references; a photograph is optional in the template. A placeholder biography stands in for them.
+1. **Authors.** Author names, affiliations, the corresponding author and the support statement are missing.
 2. **Live LLM evaluations are BLOCKED.** The live chat comparison and the synthetic land-document extraction wait for a billed Gemini key (owner decision D6). Their scripts are ready.
 3. **Expert-rated chat answers** are pending (rubric in `../evaluation/README.md`).
 4. **No real-claim data.** Every claim result is synthetic or a feasibility case study.
 5. **RAG before/after table** is pending. Only the 16 October 2026 baseline table is reported, and the re-chunked local index has not been evaluated in this manuscript.
 6. **Tamil copy unreviewed.** A native speaker has not reviewed the application's Tamil text.
 
-Also open, though it does not block submission: the hermetic `v1.1-safe-ai` acceptance run (`acceptance_v1.1-safe-ai_<date>.json`, mock AI) has not been recorded. The manuscript says that no acceptance run used `v1.1-safe-ai`. The template zip's licence is also unclear (`vendor/SOURCE.md`).
-
-## IEEE Access version (`main-access.tex`)
-
-- **Class.** `\documentclass{ieeeaccess}`, from the template dated 13 May 2026 and downloaded on 2026-10-16. Source: the LaTeX link on https://ieeeaccess.ieee.org/authors/submission-guidelines/. SHA-256 and licence are in `vendor/SOURCE.md`.
-- **Shared with `main.tex`.** `main-access.tex` uses the same `generated_numbers.tex`, `generated_tables.tex` and `../references.bib`. The abstract and the body, from the Introduction to the Conclusion, are the same text. Only the template's drop cap differs. Change both files together; `tests/researchAlignment.unit.test.js` fails if they diverge.
-- **Template-specific front matter.**
-  - `\history` and `\doi` say "assigned by IEEE".
-  - The keywords are in alphabetical order, as the template asks.
-  - The template's sample footer ("VOLUME 11, 2023") is replaced by placeholders.
-  - A placeholder biography follows the references, and the file ends with `\EOD`.
-- **Abstract.** 246 words. The template asks for 150–250 words in one paragraph, without references. `main.tex` uses the same abstract.
-- **Submission requirements**, from the IEEE Access submission-guidelines page, checked on 2026-10-16:
-  - the IEEE Access template is required: double column, single spaced;
-  - a Word or LaTeX source **and** a matching PDF are both required, and their content must match exactly;
-  - files may be at most 40 MB;
-  - fewer than 20 pages is strongly recommended, and longer submissions get an initial editorial review;
-  - short biographies are required for all authors, below the references.
+Also open, though it does not block submission: the hermetic `v1.1-safe-ai` acceptance run (`acceptance_v1.1-safe-ai_<date>.json`, mock AI) has not been recorded. The manuscript says that no acceptance run used `v1.1-safe-ai`.
 
 ## Alignment with `v1.1-safe-ai` (16 October 2026)
 
