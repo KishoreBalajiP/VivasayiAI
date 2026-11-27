@@ -38,7 +38,7 @@ flowchart LR
 ### 0.3 Releasing the 2026-10 verification work (owner decisions; none done)
 
 1. Owner review; commit; merge to `main` (CI then deploys the API).
-2. Run the migrations' dry runs against production, then apply them: `scripts/migrations/2026-10-verification-components.js` and `scripts/migrations/2026-10-verification-automation.js` (dry run by default; `--apply` against a remote database needs `MIGRATION_ALLOW_REMOTE_APPLY=true`). The automation migration's dry run against production is recorded in [MIGRATION_DRY_RUN_2026-10-16.md](MIGRATION_DRY_RUN_2026-10-16.md).
+2. Run the migrations' dry runs against production, then apply them: `scripts/migrations/2026-10-verification-components.js` and `scripts/migrations/2026-10-verification-automation.js` (dry run by default; `--apply` against a remote database needs `MIGRATION_ALLOW_REMOTE_APPLY=true`). The automation migration's dry run against production is recorded in MIGRATION_DRY_RUN_2026-10-16.md.
 3. Deploy the worker with [WORKER_RUNBOOK.md](WORKER_RUNBOOK.md): preflight (including `CLAIM_AUTOMATED_VERIFICATION_ENABLED=true` and `CLAIM_VERIFICATION_DRAIN_ON_READ=true` on the API function, and no mock seams), deploy `infra/verification-worker.yaml` with the schedule DISABLED, copy the API's environment, smoke-test one invocation, then enable the schedule.
 4. Configure a billed Gemini key (owner decision D6) before real claims; see [LIVE_PROVIDER_REQUIREMENTS.md](LIVE_PROVIDER_REQUIREMENTS.md).
 5. Release the frontend tracker (which no longer calls `POST /verify`) **only together with the worker**. The frontend needs hosting first.

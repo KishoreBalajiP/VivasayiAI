@@ -6,7 +6,7 @@
 > - **Status:** `[ACTIVE]`
 > - **Owner:** Founding team
 > - **Last Reviewed:** 2026-08-07
-> - **Related Documents:** [PRODUCT_PRINCIPLES](PRODUCT_PRINCIPLES.md) · [AI_Product_Principles](AI_Product_Principles.md) · [02_Product_Overview](02_Product_Overview.md) · [05_Product_Roadmap](05_Product_Roadmap.md)
+> - **Related Documents:** [PRODUCT_PRINCIPLES](PRODUCT_PRINCIPLES.md) · [AI_Product_Principles](AI_Product_Principles.md) · [02_Product_Overview](02_Product_Overview.md) · 05_Product_Roadmap
 
 > **Why this document exists:** A startup cannot be steered without a written north star. This document defines what Vivasayi AI is trying to become, what it will never be, and the principles that every decision — product, technical, or commercial — must respect. It is the reference point for saying "yes" or "no" to any feature.
 >

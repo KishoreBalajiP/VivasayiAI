@@ -20,7 +20,7 @@ The frontend (React, TypeScript, Vite, Playwright) lives in a separate repositor
 
 **Engineering goal.** Make crop-loss claim decisions explainable, auditable and robust to provider failure. Each evidence source has its own explicit outcome. One deterministic engine and a versioned, hashed policy decide. A missing or failing provider never produces an adverse outcome. A [research track](#research-question-and-methodology) evaluates whether that design holds up, mostly on synthetic data so far.
 
-**Start here:** [docs hub](docs/README.md) · [claim flow](docs/architecture/CLAIM_FLOW.md) · [API reference](docs/architecture/08_API_Documentation.md) · [decisions (ADRs)](docs/decisions/18_DECISIONS.md) · [acceptance matrix](docs/engineering/ACCEPTANCE_MATRIX_2026-10-17.md) · [known issues](docs/engineering/KNOWN_ISSUES.md) · [evaluation](docs/research/evaluation/README.md)
+**Start here:** [docs hub](docs/README.md) · [claim flow](docs/architecture/CLAIM_FLOW.md) · [API reference](docs/architecture/08_API_Documentation.md) · [decisions (ADRs)](docs/decisions/18_DECISIONS.md) · [known issues](docs/engineering/KNOWN_ISSUES.md) · [evaluation](docs/research/evaluation/README.md)
 
 ---
 
@@ -233,7 +233,7 @@ There are four kinds of evidence. They are kept apart on purpose, and each estab
 | Synthetic benchmarks | 2026-10-16 | `522d212` plus uncommitted changes (committed later that day as `b760596` / `6dbe6b8`); Node v26.7.0 | Geometry, fusion, chat follow-ups, name matching, satellite simulation ([SUMMARY.md](docs/research/evaluation/results/SUMMARY.md)) | Yes, deterministic and seeded (`npm run eval`) |
 | Fusion row for `v1.1-safe-ai` | 2026-10-16 | `6dbe6b8` plus uncommitted changes | The same 192 scenarios under the new default policy ([fusion_v1.1_2026-10-16.json](docs/research/evaluation/results/fusion_v1.1_2026-10-16.json)) | Yes; the command checks that the published rows still reproduce byte for byte |
 | Live feasibility | 2026-10-16 | `b760596` / `6dbe6b8` working tree | Provider check, 12 Sentinel-2 runs, 22 retrieval queries, local farmer journeys ([LIVE_RESULTS](docs/research/evaluation/live/LIVE_RESULTS_2026-10-16.md)) | Only partly: live services drift, and raw provider responses were not saved. Hashes of the result files are pinned in `FROZEN_HASHES.json`. |
-| Acceptance and independent audit | 2026-10-17 | `6dbe6b8`, frontend `56f26eb`, both plus their working trees (since merged) | All suites in both repos, 3 independent audits, 16-mutant mutation test ([ACCEPTANCE_MATRIX](docs/engineering/ACCEPTANCE_MATRIX_2026-10-17.md)) | The raw reports were in `test-results/`, which is gitignored and no longer on this machine. The matrix summarises them. |
+| Acceptance and independent audit | 2026-10-17 | `6dbe6b8`, frontend `56f26eb`, both plus their working trees (since merged) | All suites in both repos, 3 independent audits, 16-mutant mutation test | The raw reports were in `test-results/`, which is gitignored and no longer on this machine. The matrix summarises them. |
 | This README | 2026-10-22 | `main` `14d92e2` (clean tree) | Backend suite, engine golden replay, manuscript number check, hermetic harness boot and one claim journey (see [Reproducing](#reproducing-experiments-and-tests)) | Yes. The frontend repo was not on this machine and was not re-checked. |
 
 ### Evaluation datasets and workloads
@@ -698,7 +698,7 @@ The frontend side of the contract (selectors, polling rules, sha-checked vocabul
 |---|---|
 | Deploy the scheduled worker | **Not done by CI.** Use [`infra/verification-worker.yaml`](infra/verification-worker.yaml) (rule DISABLED by default) and [WORKER_RUNBOOK.md](docs/engineering/WORKER_RUNBOOK.md). Re-copy the function's environment after each stack update. Without the worker, a claim advances only while its owner polls or a reviewer calls `/verify`. |
 | Confirm what is deployed | **Unverified.** PR #8 was merged to `main` on 2026-10-17, which triggers the deploy job. Its outcome was not checked here (no GitHub Actions or AWS access). |
-| Apply the data migrations | **Not applied.** The automation migration was dry-run against production on 2026-10-16: it would backfill 2 claims and create 1 index ([MIGRATION_DRY_RUN](docs/engineering/MIGRATION_DRY_RUN_2026-10-16.md)). Both migration scripts refuse to write to a database that is not on this machine unless `MIGRATION_ALLOW_REMOTE_APPLY=true`. |
+| Apply the data migrations | **Not applied.** The automation migration was dry-run against production on 2026-10-16: it would backfill 2 claims and create 1 index. Both migration scripts refuse to write to a database that is not on this machine unless `MIGRATION_ALLOW_REMOTE_APPLY=true`. |
 | Check the production environment | The Lambda must keep `CLAIM_AUTOMATED_VERIFICATION_ENABLED` and `CLAIM_VERIFICATION_DRAIN_ON_READ` true and set no mock seam (runbook preflight). |
 | Rate limiting at scale | Counters are in memory per Lambda container, not global. |
 
@@ -735,7 +735,7 @@ npm run worker -- --requeue-dead --dry-run                            # preview 
 | `npm run manuscript:numbers` | OK: 74 macros, 1 warning (source ledger rows not yet confirmed by the author) |
 | Hermetic harness | Booted; the Quick-start journey above was executed |
 
-The frontend checks (726 unit tests, typecheck, lint, build, 90 Playwright tests) and the independent audits are recorded in the [acceptance matrix](docs/engineering/ACCEPTANCE_MATRIX_2026-10-17.md). They were not re-run for this README.
+The frontend checks (726 unit tests, typecheck, lint, build, 90 Playwright tests) and the independent audits are recorded in the acceptance matrix. They were not re-run for this README.
 
 Saved results are historical. The research rules are: dated files are written once (`scripts/live/lib/writeOnce.js`), the 16 October study files are pinned by SHA-256 in `docs/research/evaluation/live/FROZEN_HASHES.json`, and every prose number in the manuscript is generated from a result file. Raw provider responses for the live runs were not saved, so those runs cannot be reproduced exactly.
 
@@ -759,7 +759,6 @@ Saved results are historical. The research rules are: dated files are written on
 | [`infra/`](infra/) | CloudFormation for the scheduled worker (not deployed by CI) |
 | [`poc/`](poc/) | Historical satellite proof of concept (its live request never worked) |
 | [`docs/`](docs/) | Product, architecture, engineering, decisions, planning and research (evaluation results, live studies, manuscript) |
-| Root `PHASE_*_REPORT.md`, `FINAL_RELEASE_VALIDATION_REPORT.md` | Historical phase reports; their counts and limits describe the state at the time |
 | `test-results/`, `.rag-local/` | Local, gitignored outputs (acceptance reports, Playwright artifacts, local RAG indexes) |
 
 ---
@@ -835,7 +834,7 @@ Each item lists its practical implication and what would resolve it. The full re
 
 **Documentation notes**
 
-- [KNOWN_ISSUES.md](docs/engineering/KNOWN_ISSUES.md) and the [acceptance matrix](docs/engineering/ACCEPTANCE_MATRIX_2026-10-17.md) were written on 2026-10-17, *before* PR #8 merged the work to `main`. Their statements that the work is "uncommitted" or "not on `main`" (for example K-02) are out of date.
+- [KNOWN_ISSUES.md](docs/engineering/KNOWN_ISSUES.md) and the acceptance matrix were written on 2026-10-17, *before* PR #8 merged the work to `main`. Their statements that the work is "uncommitted" or "not on `main`" (for example K-02) are out of date.
 - The acceptance matrix links to `test-results/` reports that are gitignored and not part of the repository.
 - RQ4 in [research_questions.md](docs/research/research_questions.md) still says satellite needs credentials.
 
@@ -860,9 +859,7 @@ Each item lists its practical implication and what would resolve it. The full re
 | API and contracts | [08_API_Documentation.md](docs/architecture/08_API_Documentation.md), [PROGRESS_CONTRACT_v1.md](docs/architecture/PROGRESS_CONTRACT_v1.md), [FRONTEND_CONTRACT_2026-10.md](docs/architecture/FRONTEND_CONTRACT_2026-10.md) |
 | Decisions | [18_DECISIONS.md](docs/decisions/18_DECISIONS.md) (ADR-019 to ADR-024 cover verification, the queue, the worker, the RAG index and the e2e harness) |
 | Engineering | [12_Technical_Guidelines.md](docs/engineering/12_Technical_Guidelines.md), [13_Testing_Strategy.md](docs/engineering/13_Testing_Strategy.md), [14_Deployment.md](docs/engineering/14_Deployment.md), [15_Security.md](docs/engineering/15_Security.md), [ENVIRONMENT_VARIABLES.md](docs/engineering/ENVIRONMENT_VARIABLES.md), [LIVE_PROVIDER_REQUIREMENTS.md](docs/engineering/LIVE_PROVIDER_REQUIREMENTS.md), [SATELLITE_LIMITATIONS.md](docs/engineering/SATELLITE_LIMITATIONS.md), [WORKER_RUNBOOK.md](docs/engineering/WORKER_RUNBOOK.md) |
-| Status and history | [ACCEPTANCE_MATRIX_2026-10-17.md](docs/engineering/ACCEPTANCE_MATRIX_2026-10-17.md), [KNOWN_ISSUES.md](docs/engineering/KNOWN_ISSUES.md), [FINAL_IMPLEMENTATION_REPORT_2026-10.md](docs/engineering/FINAL_IMPLEMENTATION_REPORT_2026-10.md), [BASELINE_2026-10.md](docs/engineering/BASELINE_2026-10.md), [19_CHANGELOG.md](docs/planning/19_CHANGELOG.md), [17_Backlog.md](docs/planning/17_Backlog.md) |
 | Research | [evaluation/README.md](docs/research/evaluation/README.md), [results/SUMMARY.md](docs/research/evaluation/results/SUMMARY.md), [LIVE_RESULTS_2026-10-16.md](docs/research/evaluation/live/LIVE_RESULTS_2026-10-16.md), [research_questions.md](docs/research/research_questions.md), [literature_review.md](docs/research/literature_review.md), [research_gap.md](docs/research/research_gap.md), [venue_selection.md](docs/research/venue_selection.md), [manuscript/README.md](docs/research/manuscript/README.md) |
-| Business | [16_Startup_Plan.md](docs/business/16_Startup_Plan.md) |
 
 **Contributing.** Branch from `develop` (`feat/...`, `fix/...`, `docs/...`) and open a pull request. CI runs the test suite on pull requests to `main` and `develop`; a deploy happens only on a push to `main`. Reference ADR and backlog IDs in the description. Technical guidelines: [12_Technical_Guidelines.md](docs/engineering/12_Technical_Guidelines.md).
 

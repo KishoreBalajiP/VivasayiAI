@@ -443,7 +443,7 @@ Exposed under `/test` for capstone demo. **No authentication. Must be removed or
 | `/test/context` | POST | `{ districtName, soilType, crops, fertilizerRecommendations }` | Create district context |
 | `/test/contexts` | GET | — | List all contexts |
 
-> **Removed (E1-S1):** the `/test/*` routes, `routes/test.js`, and `controllers/test.controller.js` are gone; the `queries`/`contexts` collections are legacy/unused. See [17_Backlog](../planning/17_Backlog.md).
+> **Removed (E1-S1):** the `/test/*` routes, `routes/test.js`, and `controllers/test.controller.js` are gone; the `queries`/`contexts` collections are legacy/unused. See 17_Backlog.
 
 ---
 

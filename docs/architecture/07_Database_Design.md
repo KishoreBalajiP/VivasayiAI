@@ -528,7 +528,7 @@ claim outcome.
 **Indexes** (`models/VerificationJob.js:103-114`):
 - `{ status: 1, runAt: 1 }`, for claiming due jobs.
 - `{ activeKey: 1 }` unique, partial on string keys: at most one active job per claim and step.
-- `{ claimId: 1, step: 1, planKey: 1 }` unique, partial on string `planKey` (ADR-022): each planned step runs once per plan. The 2026-10-16 dry run against production found no row with a `planKey`, so the index can be built safely ([MIGRATION_DRY_RUN_2026-10-16.md](../engineering/MIGRATION_DRY_RUN_2026-10-16.md)).
+- `{ claimId: 1, step: 1, planKey: 1 }` unique, partial on string `planKey` (ADR-022): each planned step runs once per plan. The 2026-10-16 dry run against production found no row with a `planKey`, so the index can be built safely (MIGRATION_DRY_RUN_2026-10-16.md).
 
 ## 9C. October 2026 additive fields on existing collections (ADR-022)
 

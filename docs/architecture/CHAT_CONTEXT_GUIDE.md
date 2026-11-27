@@ -6,7 +6,7 @@
 > - **Status:** `[SUPERSEDED]`
 > - **Owner:** Backend (historical)
 > - **Last Reviewed:** 2026-08-07
-> - **Related Documents:** [08_API_Documentation](08_API_Documentation.md) · [09_AI_Architecture](09_AI_Architecture.md) · [17_Backlog](../planning/17_Backlog.md)
+> - **Related Documents:** [08_API_Documentation](08_API_Documentation.md) · [09_AI_Architecture](09_AI_Architecture.md) · 17_Backlog
 
 > **Status notice:** This is the original capstone-era implementation guide for session chat context. It is **superseded** — see [08_API_Documentation.md](08_API_Documentation.md) for the current API contract and [09_AI_Architecture.md](09_AI_Architecture.md) for the current and target AI pipeline (including the planned Context Engine and Farm Memory). The endpoint paths below use the capstone-era `/api/chat/…` prefix; the live routes are `/chat/…` (no `/api`). Keep this document as historical reference only; do not use it as the contract.
 

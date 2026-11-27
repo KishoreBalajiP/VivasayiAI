@@ -168,4 +168,4 @@ flowchart LR
 | 8. Gated releases (no direct-to-prod on push) | M | SEC-12 |
 | 9. Privacy/consent/retention framework documented | M | SEC-13 |
 
-> Every remediation is tracked in [17_Backlog.md](../planning/17_Backlog.md) and referenced from [18_DECISIONS.md](../decisions/18_DECISIONS.md).
+> Every remediation is tracked in 17_Backlog.md and referenced from [18_DECISIONS.md](../decisions/18_DECISIONS.md).

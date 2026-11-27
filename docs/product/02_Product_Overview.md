@@ -6,7 +6,7 @@
 > - **Status:** `[ACTIVE]`
 > - **Owner:** Product / Founding team
 > - **Last Reviewed:** 2026-08-07
-> - **Related Documents:** [01_Product_Vision](01_Product_Vision.md) · [03_Target_Users](03_Target_Users.md) · [04_Feature_List](04_Feature_List.md) · [05_Product_Roadmap](05_Product_Roadmap.md) · [AI_Product_Principles](AI_Product_Principles.md)
+> - **Related Documents:** [01_Product_Vision](01_Product_Vision.md) · [03_Target_Users](03_Target_Users.md) · [04_Feature_List](04_Feature_List.md) · 05_Product_Roadmap · [AI_Product_Principles](AI_Product_Principles.md)
 
 > **Why this document exists:** A one-page-plus overview that orients anyone — investor, partner, or new hire — on what Vivasayi AI is, who it serves, and how far along it is. It intentionally separates **today's reality** from **aspiration** so no one mistakes the demo for the product, or the vision for the status quo.
 
@@ -116,7 +116,7 @@ flowchart LR
 - **Phase 4 — AI automation & Pro:** CropDoctor Pro, expert escalation, premium subscriptions, farm recordkeeping.
 - **Phase 5 — Enterprise:** B2B analytics, government scheme matching, multi-state knowledge packs.
 
-Detailed phases and success metrics: [05_Product_Roadmap.md](05_Product_Roadmap.md).
+Detailed phases and success metrics: 05_Product_Roadmap.md.
 
 ## 8. At a glance
 

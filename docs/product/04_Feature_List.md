@@ -6,7 +6,7 @@
 > - **Status:** `[ACTIVE]`
 > - **Owner:** Product Manager / Engineering
 > - **Last Reviewed:** 2026-08-07
-> - **Related Documents:** [05_Product_Roadmap](05_Product_Roadmap.md) · [17_Backlog](../planning/17_Backlog.md) · [18_DECISIONS](../decisions/18_DECISIONS.md) · [AI_Product_Principles](AI_Product_Principles.md) · [PRODUCT_PRINCIPLES](PRODUCT_PRINCIPLES.md)
+> - **Related Documents:** 05_Product_Roadmap · 17_Backlog · [18_DECISIONS](../decisions/18_DECISIONS.md) · [AI_Product_Principles](AI_Product_Principles.md) · [PRODUCT_PRINCIPLES](PRODUCT_PRINCIPLES.md)
 
 > **Why this document exists:** A single, authoritative inventory of every feature with its status, value, complexity, priority, and dependencies. It stops "it's kind of working" ambiguity and gives PM/engineering a shared vocabulary. Status labels: `[EXISTING]` · `[PLANNED]` · `[FUTURE]` · `[REJECTED]`. `[IN PROGRESS]` is used where partial implementation exists.
 
@@ -60,7 +60,7 @@
 
 ## 3b. Vision v2 platform features (Decision Platform pillars — PP-03/05/07 · APP-03/04/05)
 
-Status per row. Phase references follow [05_Product_Roadmap.md](05_Product_Roadmap.md).
+Status per row. Phase references follow 05_Product_Roadmap.md.
 
 | # | Feature | Description | BV | CX | Priority | Dependencies |
 |---|---|---|---|---|---|---|
@@ -73,7 +73,7 @@ Status per row. Phase references follow [05_Product_Roadmap.md](05_Product_Roadm
 
 | # | Feature | Description | BV | CX | Priority | Dependencies |
 |---|---|---|---|---|---|---|
-| F-25 | **WhatsApp bot (text)** | WhatsApp Business API integration; session per phone number; text + voice notes (Phase 2 — see [05_Product_Roadmap.md](05_Product_Roadmap.md)) | H | L | P1 | F-20, F-23 |
+| F-25 | **WhatsApp bot (text)** | WhatsApp Business API integration; session per phone number; text + voice notes (Phase 2 — see 05_Product_Roadmap.md) | H | L | P1 | F-20, F-23 |
 | F-29 | **Tamil text-to-speech output** | Auto-read AI answers aloud in Tamil | H | M | P1 | F-16 |
 | F-30 | **Personal crop plan** | AI-generated seasonal plan from farm profile + alerts/reminders | H | L | P1 | F-21 |
 | F-31 | **Weather/price/pest alerts** | Proactive WhatsApp push alerts | H | M | P1 | F-25, F-30 |
@@ -133,4 +133,4 @@ graph LR
 - **Future (`[FUTURE]`, Phase 2+):** 14 (F-25, F-29–F-39 + platform pillars F-46-full, F-47, F-48)
 - **Rejected (`[REJECTED]`):** 5 (F-40…F-44)
 
-> Maintenance note: update this table every sprint; see [05_Product_Roadmap.md](05_Product_Roadmap.md) and [17_Backlog.md](../planning/17_Backlog.md) for scheduling. Vision-v2 features are bound by [PRODUCT_PRINCIPLES.md](PRODUCT_PRINCIPLES.md) (PP-01…14) and [AI_Product_Principles.md](AI_Product_Principles.md) (APP-01…13).
+> Maintenance note: update this table every sprint; see 05_Product_Roadmap.md and 17_Backlog.md for scheduling. Vision-v2 features are bound by [PRODUCT_PRINCIPLES.md](PRODUCT_PRINCIPLES.md) (PP-01…14) and [AI_Product_Principles.md](AI_Product_Principles.md) (APP-01…13).

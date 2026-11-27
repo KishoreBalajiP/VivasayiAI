@@ -14,7 +14,7 @@
 
 ## 0. Current state (2026-10-17)
 
-Sections 1 to 8 below were written in August 2026, before authentication was fixed and before the claim system existed. Where they disagree with this section, this section is correct. Status: the October hardening work is on `origin/develop` (`b760596`, `6dbe6b8`), not on `main`, and not deployed; the 2026-10 completion work (ADR-022 to ADR-024) is uncommitted in the working trees. See [ACCEPTANCE_MATRIX_2026-10-17.md](../engineering/ACCEPTANCE_MATRIX_2026-10-17.md).
+Sections 1 to 8 below were written in August 2026, before authentication was fixed and before the claim system existed. Where they disagree with this section, this section is correct. Status: the October hardening work is on `origin/develop` (`b760596`, `6dbe6b8`), not on `main`, and not deployed; the 2026-10 completion work (ADR-022 to ADR-024) is uncommitted in the working trees. See ACCEPTANCE_MATRIX_2026-10-17.md.
 
 ```mermaid
 flowchart LR

@@ -14,7 +14,7 @@
 
 ## 0. Current state (2026-10-17)
 
-The test suites below exist and pass. **All of them run with an in-memory or loopback MongoDB and mocked or fake providers.** A pass shows the code behaves as specified (automated-test verified); it does not show that Gemini, Copernicus, Cognito or S3 work live, or that decisions are accurate on real claims. Live status is in [LIVE_PROVIDER_REQUIREMENTS.md](LIVE_PROVIDER_REQUIREMENTS.md) and [ACCEPTANCE_MATRIX_2026-10-17.md](ACCEPTANCE_MATRIX_2026-10-17.md).
+The test suites below exist and pass. **All of them run with an in-memory or loopback MongoDB and mocked or fake providers.** A pass shows the code behaves as specified (automated-test verified); it does not show that Gemini, Copernicus, Cognito or S3 work live, or that decisions are accurate on real claims. Live status is in [LIVE_PROVIDER_REQUIREMENTS.md](LIVE_PROVIDER_REQUIREMENTS.md) and ACCEPTANCE_MATRIX_2026-10-17.md.
 
 ### 0.1 Levels and commands
 
@@ -53,7 +53,7 @@ Tests are matched to scenarios by an ID prefix in their title (`EQ-1: ...`). 789
 | Manuscript numbers; frozen hashes (8 files) | passed (1 warning: source ledger unconfirmed) | same run |
 | **Total** | **1,949 of 1,949** in the run; 24 of 24 scenarios | [REPORT-20261016T205016Z-6dbe6b8.md](../../test-results/acceptance/REPORT-20261016T205016Z-6dbe6b8.md) |
 
-An independent audit (A: runner and code tracer; B: security, hermeticity and research integrity; C: mutation testing) checked the run; its findings are in [ACCEPTANCE_MATRIX_2026-10-17.md](ACCEPTANCE_MATRIX_2026-10-17.md).
+An independent audit (A: runner and code tracer; B: security, hermeticity and research integrity; C: mutation testing) checked the run; its findings are in ACCEPTANCE_MATRIX_2026-10-17.md.
 
 ### 0.5 CI
 
