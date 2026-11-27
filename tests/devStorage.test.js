@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // ADR-024 (plan A8, DS) — the dev-only upload receiver that stands in for S3 presigned URLs in the
@@ -240,7 +241,7 @@ describe("dev upload receiver and production guard (DS)", () => {
   it("DS-5b: with IMAGE_STORAGE_MOCK_DIR the mock bucket is file-backed, so an object one process stores is read by another (process worker)", async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vivasayi-ds5b-"));
     try {
-      const script = (code) => ["--input-type=module", "-e", `const s3 = await import(${JSON.stringify(path.resolve(import.meta.dirname, "..", "services", "s3.service.js"))});\n${code}`];
+      const script = (code) => ["--input-type=module", "-e", `const s3 = await import(${JSON.stringify(pathToFileURL(path.resolve(import.meta.dirname, "..", "src", "services", "s3.service.js")).href)});\n${code}`];
       const env = { IMAGE_STORAGE_MODE: "mock", IMAGE_STORAGE_MOCK_DIR: dir, S3_BUCKET: "ds5b" };
       const key = "uploads/claims/0123456789abcdef01234567/img_00000000-0000-4000-8000-000000000000/image.png";
       const writer = await runChild([...GUARD, ...script(`await s3.putObject({ key: ${JSON.stringify(key)}, buffer: Buffer.from(${JSON.stringify(PNG.toString("base64"))}, "base64"), mediaType: "image/png" }); console.log("stored");`)], env);
