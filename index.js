@@ -3,7 +3,6 @@ import { connectDB } from "./src/config/db.js";
 import { env, validateEnv, assertProductionSafety, SERVER_REQUIRED } from "./src/config/env.js";
 import logger from "./src/utils/logger.js";
 import serverless from "serverless-http";
-import { handleScheduledWorker } from "./src/services/verificationWorker.service.js";
 import { assertPolicyConfigured } from "./src/config/verificationPolicy.js";
 
 validateEnv(SERVER_REQUIRED);
@@ -31,4 +30,8 @@ export const handler = serverless(app);
 // until the owner enables it; see docs/engineering/WORKER_RUNBOOK.md) invokes this handler to run
 // queued verification steps and the recovery sweeps without waiting for a request. Each run stops
 // 10 s before its timeout and tags its job logs with the invocation's awsRequestId.
-export const worker = (event, context) => handleScheduledWorker(event, context);
+// Imported on use so the API's cold start does not load the claim pipeline.
+export const worker = async (event, context) => {
+  const { handleScheduledWorker } = await import("./src/services/verificationWorker.service.js");
+  return handleScheduledWorker(event, context);
+};

@@ -294,8 +294,11 @@ describe("verification worker (WK)", () => {
     } finally {
       delete process.env.WORKER_MAX_JOBS;
     }
-    // index.js (not importable here: it connects at import) routes the `worker` export through it.
-    expect(readFileSync(join(ROOT, "index.js"), "utf8")).toMatch(/export const worker = \(event, context\) => handleScheduledWorker\(event, context\);/);
+    // index.js (not importable here: it connects at import) routes the `worker` export through it,
+    // importing the worker service lazily so the API's cold start does not load the claim pipeline.
+    expect(readFileSync(join(ROOT, "index.js"), "utf8")).toMatch(
+      /export const worker = async \(event, context\) => \{[\s\S]*?import\("\.\/src\/services\/verificationWorker\.service\.js"\)[\s\S]*?return handleScheduledWorker\(event, context\);/
+    );
   });
 
   it("WK-6: the EventBridge template runs index.worker from the same image, with the schedule DISABLED by default and no secret in it", () => {
